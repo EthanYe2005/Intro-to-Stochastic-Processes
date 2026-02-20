@@ -42,7 +42,7 @@ The notes are synthesized from classic textbooks including Sheldon M. Ross's *St
 强烈建议使用 **XeLaTeX** 进行编译，以确保中文字体与数学宏包（如 `bm`, `amsmath`, `amssymb`）的完美兼容：
 
 1. 克隆本仓库到本地：
-   `git clone https://github.com/YourUsername/YourStochasticRepo.git`
+   `git clone  https://github.com/EthanYe2005/Intro-to-Stochastic-Processes.git`
 
 2. 使用你偏好的 LaTeX 编辑器（如 TeXstudio, VS Code + LaTeX Workshop, 或 Overleaf）。
 
