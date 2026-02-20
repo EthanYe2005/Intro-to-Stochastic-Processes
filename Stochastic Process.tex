@@ -1,0 +1,1574 @@
+\documentclass{ctexart}
+\usepackage{xeCJK}
+\usepackage{amssymb}
+\usepackage{amsmath}
+\usepackage{graphicx} 
+\usepackage{geometry}
+\usepackage{multicol}
+\usepackage{listings}
+\usepackage{diagbox}
+\usepackage{xcolor}  % 用于代码高亮颜色
+\usepackage{tcolorbox} 
+\tcbuselibrary{breakable} % 新增：加载 breakable 库
+\usepackage{amsmath}
+\usepackage{bm}  % 更好的粗体数学符号
+\usepackage{wrapfig}
+
+\lstset{
+    backgroundcolor=\color{gray!10},  % 背景颜色
+    basicstyle=\ttfamily\small,      % 基本字体样式
+    breaklines=true,                 % 自动换行
+    frame=single,                    % 边框样式
+    numbers=left,                    % 显示行号
+    numberstyle=\tiny\color{gray},   % 行号样式
+    keywordstyle=\color{red},       % 关键字颜色
+    commentstyle=\color{green!40!black},  % 注释颜色
+    stringstyle=\color{orange},      % 字符串颜色
+    showstringspaces=false           % 不显示字符串中的空格
+}
+\geometry{
+    left=2cm,
+    right=2cm,
+    top=2cm,
+    bottom=1.6cm}
+\newcommand{\dd}{\mathop{}\!\mathrm{d}}
+% 新增：打出头上有横杠的字母
+% 方法1: \bar{X} (短横线)
+% 方法2: \overline{X} (长横线，推荐)
+\newcommand{\mean}[1]{\overline{#1}} 
+
+\newtcolorbox{mybox}[2][]{colback=#1!5!white, colframe=#1!75!black, fonttitle=\bfseries, title=#2, breakable}
+\begin{document}
+\title{Stochastic Process -- Mid-term Review}
+\date{}
+\author{}
+\maketitle
+\section*{前言}
+\textbf{本部分内容为随机过程的期中复习，主要包括了一些重要的定义、性质、例题等。参考教材主要为Ross《随机过程》、北大何书元《随机过程》、人大《应用随机过程》，考试范围直到何书3.2节（更新定理）}
+
+\section{泊松过程}
+\subsection{泊松过程的基本定义和性质}
+
+\begin{mybox}[blue]{定义1:随机过程}
+随机过程指一族变量$\mathbf{X}=\{X(t)|t\in T\}$，即对于$\forall t\in T$，$X(t)$都是一个随机变量。
+\end{mybox}
+
+\begin{mybox}[blue]{定义2：计数过程}
+用$N(t)(t\geq0)$表示时间段$[0,t]$内事件的发生次数，则$N(t)$符合随机过程的定义。这样的$N(t)$称为计数过程。
+
+计数过程具有基本性质：
+\begin{enumerate}
+\item $N(t)$为非负整数。
+\item 如果 $s < t$，则 $N(s) \leq N(t)$。
+\item 对于 $s < t$，$N(t) - N(s)$ 表示在时间区间 $(s, t]$ 中发生的事件数。
+\end{enumerate}
+此外，一个计数过程\textbf{可能}拥有以下两条性质：
+\begin{enumerate}
+    \item 独立增量性：$\forall 0<t_1<\cdots<t_n$，增量$X(t_1)-X(0), X(t_2)-X(t_1), \cdots, X(t_n)-X(t_{n-1})$是相互独立的。
+    \item 平稳增量性：$\forall t,s >0$，增量（也是一个变量）$X(t+s)-X(t)$的分布只和$s$有关。
+\end{enumerate}
+\textbf{注意！这里的时刻$t$均应为已知量，而不能是随机变量！}
+\end{mybox}
+
+
+\begin{mybox}[blue]{定义3-1:泊松过程（\textbf{便于证明版}）}
+泊松过程是一个特殊的计数过程。若计数过程$N(t)$满足下列三条性质：
+\begin{enumerate}
+    \item $N(0)=0$；
+    \item 具有独立增量性；
+    \item 具有平稳增量性；
+    \item 在平稳增量的基础上，增量$N(t+s)-N(t)$的分布满足：
+    \[P(N(t+s)-N(t)=1)=\lambda s +o(s), P(N(t+s)-N(t)\geq 2)=o(s)\]
+\end{enumerate}
+则称：$N(t)$为一个强度为$\lambda$的泊松过程。
+\end{mybox}
+
+\begin{mybox}[blue]{定义3-2:泊松过程（\textbf{便于使用版}）}
+若计数过程$N(t)$满足下列三条性质：
+\begin{enumerate}
+    \item $N(0)=0$；
+    \item 具有独立增量性；
+    \item $\forall t, s\geq 0, N(t+s)-N(t)\sim P(\lambda s)$
+\end{enumerate}
+则称：$N(t)$为一个强度为$\lambda$的泊松过程。
+\end{mybox}
+
+\begin{mybox}[red]{重要命题：3-1与3-2等价}
+\textbf{证明：}3-2推出3-1是显然的，下面由3-1推出3-2:由平稳增量性，我们只需要研究$N(t)$的分布。
+
+对于时段$(0,t]$，将其划分为$n$等份，令$Y_i=N(\frac{(i-1)t}{n}, \frac{it}{n}]$，则：
+\[P(Y_i=1)=\dfrac{\lambda t}{n}+o(\dfrac{1}{n}), \quad P(Y_i\geq 2)=o(\dfrac{1}{n})\]
+则可以将事件$N(t)=k$拆分为如下两个事件：
+\[P(N(t)=k,\text{至少有一个}Y_i\geq 2)=o(\dfrac{1}{n})\to0\]
+\begin{align*}
+P(N(t)=k,\text{所有}Y_i\leq 1)
+&=C_n^k (\dfrac{\lambda t}{n}+o(\dfrac{1}{n}))^k (1-\dfrac{\lambda t}{n}+o(\dfrac{1}{n}))^{n-k}\\
+&=\dfrac{1}{k!} (1-\dfrac{1}{n})\cdots(1-\dfrac{k-1}{n}) ((\lambda t)^k +o(1))e^{-\lambda t}\\
+&\to \dfrac{(\lambda t)^k}{k!}e^{-\lambda t}\: (n\to+\infty)
+\end{align*}
+因此$P(N(t)=k)=\dfrac{(\lambda t)^k}{k!}e^{-\lambda t}$，证明完毕。
+\end{mybox}
+
+\begin{mybox}[green]{例题：（Ross 2.20）}
+一辆公交车到站服从速率为$\lambda$的随机过程，且到站后有$\mathbf{\pi}_j$的概率下来$j(j\geq1)$个乘客，设$X(t)$为$0-t$时间段内下车乘客总数，证明：$X(t)$不是泊松过程。
+
+\textbf{证明：}用$N(T)$表示公交车到站的泊松过程，注意到：\[P(X(t+\Delta t) - X (t)=2)=P(N(t+\Delta t) - N (t)=1)\mathbf{\pi}_2 + o(\Delta t)=\lambda\mathbf{\pi}_2\Delta t +o(\Delta t)\]
+这不符合泊松过程的定义。
+\end{mybox}
+
+\subsection{泊松过程相关变量}
+\subsubsection{等待间隔}
+\begin{mybox}[blue]{定义：等待间隔}
+    在泊松过程$N(t)$中，我们一般用$X_1$表示首次事件到达前的时间，$X_n$表示第$n-1$次事件到第$n$次事件的时间间隔，定义其为\textbf{等待间隔}。
+\end{mybox}
+
+\begin{mybox}[red]{性质1:等待间隔分布}
+
+{\color{red}\textbf{\{$X_n$\}为i.i.d.变量，且服从$ Exp(\lambda)$}}
+
+\textbf{证明：}注意到
+\begin{align*}
+P(X_1 > t)&= P(N(t)= 0)\\
+&=P(N(s)=0, N(s,t]=0)\\
+&=P(N(s)=0)P(N(s,t]=0)\\
+&=P(N(s)=0)P(N(t-s)=0)
+\end{align*}
+其中：第一行是等价事件，第二行是分拆事件，第三行是独立增量保证，第四行是平稳增量保证。
+
+因此令$f(t)=P(N(t)=0)$，有方程$f(x+y)=f(x)f(y)$，结合$f$的单调性（显然），得$f(x)=e^{k x}$。
+
+结合泊松过程的定义，$f(\Delta x)=1- \lambda \Delta x +o(\Delta x)$，解得$k=-\lambda$。
+\newline
+
+由此我们解得$X_1$的分布函数符合$Exp(\lambda)$。
+
+下面归纳给出后续$X_n$的分布：当$X_1\cdots X_n\sim Exp(\lambda)$时，
+\[P(X_{n+1}>t|X_1=x_1,\cdots X_n=x_n)=P(N(s,s+t]=0)=P(N(t)=0)=e^{\lambda t}\]
+其中$s=\sum_{i=1}^n x_i$。第一个等号是等价事件转换，第二个等号是平稳增量所保证。
+
+其结果与$x_i$无关，因此$X_{n+1}$的分布也为$Exp(\lambda)$，且与$X_1\cdots X_n$相互独立。
+\end{mybox}
+
+\subsubsection{到达时刻}
+\begin{mybox}[blue]{定义：到达时刻}
+在等待间隔的基础上，定义$S_n=\displaystyle\sum_{i=1}^n X_i$为到达时刻。
+\end{mybox}
+
+\begin{mybox}[red]{性质：等价事件的转换}
+\textbf{重要性质1：}$S_n\leq t \iff N(t)\geq n$，等价的有：$S_n> t \iff N(t)< n$
+\textbf{重要性质2:}$N(t)=n\iff S_n\leq t<S_{n+1}$，\textbf{也就是说：$S_n=t$不等价于$N(t)=n$，这一事件的等价转换只有上面一种。}
+\end{mybox}
+
+\begin{mybox}[green]{例：“到达时刻”与“更新次数”的等价转化}
+    若$n=2k, 0<s_1<s_2<\cdots<s_n$，计算$P(S_1> s_1, S_2\leq s_2, \cdots, S_{n-1}> s_{n-1}, S_n\leq s_n)$
+
+\textbf{解：}注意到事件等价于$N(0,s_1]=0, N(s_1, s_2]=2, \cdots, N(s_{2k-2}, s_{2k-1})=0, N(s_{2k-1},s_{2k}]\geq 2$
+
+再结合独立增量性，可得\begin{align*}
+    &P(S_1> s_1, S_2\leq s_2, \cdots, S_{n-1}> s_{n-1}, S_n\leq s_n)\\
+    &=P(N(0,s_1]=0, N(s_1, s_2]=2, \cdots, N(s_{2k-2}, s_{2k-1})=0, N(s_{2k-1},s_{2k}]\geq 2)\\
+    &=P(N(0,s_1]=0)P(N(s_1, s_2]=2)\cdots P(N(s_{2k-2}, s_{2k-1})=0)P(N(s_{2k-1},s_{2k}]\geq 2)\\
+    &=\lambda^{2k-2}\dfrac{(s_2-s_1)^2\cdots(s_{2k-2}-s_{2k-3})^2}{2^{k-1}}e^{-\lambda s_{2k}}\sum_{j=2}^{+\infty}\dfrac{\lambda^j(s_n-s_{n-1})^j}{j!}
+\end{align*}
+\textbf{注：}中间的时间段，左右都有限制，保证了奇数段的更新次数为0，偶数段的更新次数为2，但是最后一段，后续没有其他限制，因此等价事件为$ N(s_{2k-1},s_{2k}]\geq 2$。
+\end{mybox}
+
+\begin{mybox}[red]{性质1:到达时刻分布}
+
+\textbf{方法1：}由于$X_i\sim Exp(\lambda)=Ga(1,\lambda)$，结合Gamma分布的独立可加性，得$S_n\sim Ga(n,\lambda)$
+
+\textbf{方法2：}注意到$S_n > t$等价于$N(t)<n$，因此\[P(S_n>t)=P(N(t)<n)=\displaystyle\sum_{i=0}^{n-1}\dfrac{(\lambda t)^i}{i!}e^{-\lambda}\]
+
+\textbf{在此基础上，我们还可以得到一个代数恒等式：}\[\displaystyle\int_{t}^{+\infty}\dfrac{\lambda^n x^{n-1}}{(n-1)!}e^{\lambda x}\dd x = \displaystyle\sum_{i=0}^{n-1}\dfrac{(\lambda t)^i}{i!}e^{-\lambda}\]
+
+等价的，有\[\displaystyle\int_{0}^{t}\dfrac{\lambda^n x^{n-1}}{(n-1)!}e^{\lambda x}\dd x = \displaystyle\sum_{i=n}^{+\infty}\dfrac{(\lambda t)^i}{i!}e^{-\lambda}\]
+
+这一等式也可以通过对无穷级数求导，列微分方程求得。
+\end{mybox}
+
+\begin{mybox}[green]{例：（何书2-6改）}
+在速率为$\lambda$的泊松过程中，记停时$N=\min \{n|S_n\geq a\}$，求$N$的分布。
+
+\textbf{解：}注意到事件$N=k$等价于$S_k\geq a, S_{k-1}<a$，则有
+\begin{align*}
+    P(N=k)&=P(S_k\geq a, S_{k-1}<a)\\
+    &= \int_0^a P(S_k\geq a| S_{k-1}=x) \dd F_{S_{k-1}}(x)\\
+    &= \int_0^a P(X_k\geq a-x)\: \dfrac{\lambda^{k-1}x^{k-2}}{(k-2)!}e^{-\lambda x}\dd x\\
+    &= \int_0^a e^{-\lambda(a-x)}\: \dfrac{\lambda^{k-1}x^{k-2}}{(k-2)!}e^{-\lambda x}\dd x\\
+    &= e^{-\lambda a}\int_{0}^{a} \dfrac{\lambda^{k-1}x^{k-2}}{(k-2)!}\dd x\\
+    &= e^{-\lambda a}\dfrac{(\lambda a)^{k-1}}{(k-1)!}, \: k\geq1
+\end{align*}
+\end{mybox}
+\begin{mybox}[red]{性质2:到达时刻的联合分布}
+注意到，由$(S_1,S_2,\cdots S_n)$到$(X_1,X_2,\cdots,X_n)$的Jacobi行列式为$1$，因此
+\[ P_{S_1,S_2,\cdots S_n}(s_1,s_2,\cdots s_n) = P_{X_1,X_2,\cdots X_n}(x_1,x_2,\cdots x_n)=\lambda^n e^{-\sum_{i=1}^{n}\lambda x_i} =\lambda^n e^{-\lambda s_n}\]
+\end{mybox}
+
+\begin{mybox}[green]{例：（何书2-10）}
+对于速率为$\lambda$的泊松过程，在给定$S_n=t$的时候，计算$(S_1, \cdots, S_{n-1})$的联合分布。
+
+\textbf{解：}\begin{align*}
+    &P(S_1=s_1, \cdots, S_{n-1}=s_{n-1}, S_n=t) = \lambda^n e^{-t}\dd s_1 \dd s_2\cdots\dd t\\
+    &P(S_n=t)=\dfrac{\lambda^n t^{n-1}}{(n-1)!}e^{-\lambda t}\dd t\\
+    &\text{则有} P(S_1=s_1, \cdots, S_{n-1}=s_{n-1}|S_n=t)=\dfrac{(n-1)!}{t^{n-1}}\dd s_1\dd s_2\cdots\dd s_{n-1}
+\end{align*}
+因此所求密度函数为$p(s_1,\cdots, s_{n-1})=\dfrac{(n-1)!}{t^{n-1}}, 0<s_1<\cdots<s_{n-1}$
+\newline
+
+\textbf{注：}此时$(S_1, \cdots, S_{n-1})$与来自$U(0,t)$的独立同分布变量$(U_1, \cdots, U_{n-1})$具有相同分布！！
+\end{mybox}
+
+\begin{mybox}[red]{性质3:泊松过程的到达时刻条件分布}
+\textbf{性质：若给定时间$t$内，事件发生次数为$n$次的前提条件，那么$S_1,S_2,\cdots, S_n$可以视为从$U(0,t)$中随机抽取的独立样本。}
+
+证明：采用微元法计算\begin{align*}
+    &P(s_1\leq S_1 <s_1+ ds_1, \cdots, s_n\leq S_n<s_n+ds_n, N(t)=n)\\
+    &=\prod_{i=1}^{n} P(N(s_i, s_i+ds_i]=1)*P(N((0,t] \textbackslash \cup_{i=1}^n(s_i, s_i+ds_i])=0)\\
+    &=\lambda^n e^{-t}ds_1ds_2\cdots ds_n
+\end{align*}
+则条件概率\begin{align*}
+    &P(s_1\leq S_1 <s_1+ ds_1, \cdots, s_n\leq S_n<s_n+ds_n|N(t)=n)\\
+    &=\dfrac{P(s_1\leq S_1 <s_1+ ds_1, \cdots, s_n\leq S_n<s_n+ds_n, N(t)=n)}{P(N(t)=n)}\\
+    &=\dfrac{\lambda^n e^{-\lambda t}}{e^{-\lambda t}\dfrac{(\lambda t)^n}{n!}}ds_1ds_2\cdots ds_n\\
+    &=\dfrac{n!}{t^n} \: ds_1ds_2\cdots ds_n
+\end{align*}
+
+因此联合密度函数为\[P_{S_1,\cdots S_n}(s_1,\cdots, s_n|N(t)=n)=\begin{cases}
+    \dfrac{n!}{t^n}, 0<s_1<\cdots<s_n\\
+    0, \: \text{other cases}
+\end{cases}\]
+与$U_{(1)},\cdots, U_{(n)}$同分布。
+
+\end{mybox}
+
+\subsubsection{年龄与寿命的分布}
+\begin{mybox}[blue]{定义：年龄与寿命}
+    对于任意更新过程的某一时刻$t$，定义年龄$A(t)=t-S_{N(t)}$，寿命$R(t)=S_{N(t)+1}-t$。
+
+    \textbf{重要性质1：}（1）$A(t)>u\iff N(t-u, t]=0(0< u\leq t)$；（2）$R(t)>v\iff N(t, t+v]=0$
+
+    这一性质极其重要，因为它可以将$A(t), R(t)$分布的计算，转换成我们最熟悉的$N(t)$的分布计算。
+\newline
+
+    \textbf{重要性质2：}（1）$A(t)=t-S_{N(t)}$；（2）$R(t)=S_{N(t)+1}-t$
+\end{mybox}
+
+\begin{mybox}[red]{性质: 泊松过程年龄与寿命的分布}
+    由上述等价转换可知：
+\begin{enumerate}
+    \item  $P(A(t)>u)=\begin{cases}
+    e^{-\lambda u}, 0<u\leq t\\
+    0, u>t
+    \end{cases}$；
+    \item $P(R(t)>v)=P(N(t, t+v]=0)=e^{-\lambda v}$，即$R(t)\sim Exp(\lambda)$；
+    \item $A(t), R(t)$互相独立（由独立增量性保证）：
+            \begin{align*}
+            P(A(t)>u, R(t)>v)&=P(N(t-u,t]=0, N(t, t+v]=0)\\
+            &=P(N(t-u,t]=0)P(N(t, t+v]=0)\\
+            &=P(A(t)>u)P(R(t)>v)\\
+            \end{align*}
+    \end{enumerate}
+
+    除此之外：还可以推出$S_{N(t)}, S_{N(t)+1}$的分布：
+\begin{enumerate}
+\item $P(S_{N(t)}\leq s) = P(A(t)\geq t-s)=e^{-\lambda(t-s)}(s\leq t)$
+\item $P(S_{N(t)+1}\leq s) = P(R(t)\leq s-t)=1-e^{-\lambda(s-t)}(s\geqslant$
+
+\end{enumerate}
+\end{mybox}
+
+\begin{mybox}[green]{例：“检验悖论”}
+从公交车总站每6分钟发一班车，在行驶一段时间后路过A站。由于路上的各种随机因素，到达A站的过程为泊松过程。分别计算乘客在总站和在A站等车时长的期望。
+    
+\textbf{解：}首先，设乘客开始等车的时刻为$t$，\textbf{则等车时长为寿命$R(t)$}。
+
+（1）在起点处，$\forall t\in(0,6]$，$t$在其中均匀分布。则$R(t)=6-t, E[R(t)]=6-E[t]=3$。
+
+（2）在A站处，公交车的到达速率为$\lambda =\dfrac{1}{6}$。由于$R(t)\sim Exp(\lambda)$，则$E[R(t)]=\dfrac{1}{\lambda}=6$
+
+后面可以证明，对于任意更新过程，$E[R(t)]\geq\dfrac{\mu}{2}$
+\end{mybox}
+
+\begin{mybox}[green]{例：何书2-8}
+设A车、B车通过某处的过程分别为泊松过程$N_1(t), N_2(t)$，其速率分别为$\lambda, \mu$。
+
+（1）求下一时刻由A车通过的概率。
+
+（2）已知下一时刻会通过A车，求等待时间的期望；
+
+（3）已知下一时刻会通过B车，求等待时间的期望；
+
+
+\textbf{解：}设开始时间为$t$，等A车的时间为寿命$R_1(t)$，等B车的时间为寿命$R_2(t)$。
+
+（1）所求概率为$P(R_1(t)<R_2(t))$。
+
+\begin{align*}
+   P(R_1(t)<R_2(t))&= \int_{0}^{+\infty} P(R_2>x)\dd F_{R_1(t)}(x)\\
+   &= \int_{0}^{+\infty} e^{-\mu x}\lambda e^{-\lambda x}\dd x \\
+   &= \int_{0}^{+\infty} \lambda e^{-(\lambda+\mu)x}\dd x= \dfrac{\lambda}{\lambda+\mu} 
+\end{align*}
+（2）所求期望为$E[R_1(t)|R_1(t)<R_2(t)]$。
+
+
+而\begin{align*}
+    P(R_1(t)=x|R_1(t)<R_2(t))
+    &=\dfrac{P(R_1(t)=x), R_2(t)>x}{P(R_1(t)<R_2(t))}\\
+    &=\dfrac{\lambda+\mu}{\lambda} \lambda e^{-(\lambda+\mu)x}\dd x\\
+    &=(\lambda+\mu)e^{-(\lambda+\mu)x}
+\end{align*}
+则期望$E[R_1(t)|R_1(t)<R_2(t)]=\displaystyle\int_{0}^{+\infty}(\lambda+\mu)xe^{-(\lambda+\mu)x}=\dfrac{1}{\lambda+\mu}$
+\newline
+
+（3）所求期望为$E[R_2(t)|R_1(t)>R_2(t)]$。
+
+
+而\begin{align*}
+    P(R_2(t)=x|R_1(t)>R_2(t))
+    &=\dfrac{P(R_2(t)=x), R_1(t)>x}{P(R_1(t)<R_2(t))}\\
+    &=\dfrac{\lambda+\mu}{\mu} \mu e^{-(\lambda+\mu)x}\dd x\\
+    &=(\lambda+\mu)e^{-(\lambda+\mu)x}
+\end{align*}
+则期望$E[R_2(t)|R_1(t)>R_2(t)]=\displaystyle\int_{0}^{+\infty}(\lambda+\mu)xe^{-(\lambda+\mu)x}=\dfrac{1}{\lambda+\mu}$
+\end{mybox}
+
+\subsection{泊松过程的汇合与分流}
+\subsubsection{汇合}
+\begin{mybox}[blue]{泊松过程的汇合及其证明}
+    \textbf{设$N_1(t), N_2(t)$为相互独立的、速率分别为$\lambda_1, \lambda_2$的泊松过程，则$N(t)=N_1(t)+N_2(t)$为速率为$\lambda_1+\lambda_2$的泊松过程。}
+
+    \textbf{证明：}（1）两个独立增量
+    \[N(t_2)-N(t_1)=(N_2(t_2)-N_2(t_1))+(N_1(t_2)-N_1(t_1))\]
+    \[N(t_3)-N(t_2)=(N_2(t_3)-N_2(t_2))+(N_1(t_3)-N_1(t_2))\]
+    相互独立。这由$N_1, N_2$之间独立，以及它们的独立增量性保证。
+
+    （2）\[N(t_1+t)-N(t_1)=(N_2(t_1+t)-N_2(t_1))+(N_1(t_1+t)-N_1(t_1))\]
+    由平稳增量性，$N(t_1+t)-N(t_1)$与$N_1(t)+N_2(t)$同分布，与$t_1$无关。
+
+    （3）\begin{align*}
+    P(N(t)=1)&=P(N_1(t)=1)P(N_2(t)=0)+P(N_1(t)=0)P(N_2(t)=1)\\
+    &=\lambda_1t(1-\lambda_2t)+\lambda_2t(1-\lambda_1t)+o(t)\\
+    &=(\lambda_1+\lambda_2)t+o(t)
+    \end{align*}
+    （4）\begin{align*}
+    P(N(t)=0)&=P(N_1(t)=0)P(N_2(t)=0)\\
+    &=(1-)\lambda_1t)(1-\lambda_2t)+o(t)\\
+    &=1-(\lambda_1+\lambda_2)t+o(t)
+    \end{align*}
+    则$P(N(t)\geq2)=1-P(N(t)\leq1)=o(t)$。由此得到$N(t)$为速率为$\lambda_1+\lambda_2$的泊松过程。
+
+    \textbf{更一般地，可以将两个泊松过程的汇合推广至$n$个。这个性质也称为“可加性”。}
+\end{mybox}
+\begin{mybox}[green]{例：何书2-8，接上}
+设A车、B车通过某处的过程分别为泊松过程$N_1(t), N_2(t)$，其速率分别为$\lambda, \mu$。求从$t$时刻开始，直到下一辆车到达平均所需时间。
+
+\textbf{解：}$N(t)=N_1(t)+N_2(t)$为速率$\lambda+\mu$的泊松过程，因此由寿命的性质：等待时间$E[R(t)]=\dfrac{1}{\lambda+\mu}$
+\end{mybox}
+\subsubsection{分流}
+\begin{mybox}[blue]{泊松过程的时齐分流}
+    对于速率为$\lambda$的泊松过程$N(t)$，每次事件有$p_i$的概率被归入$i(1\leq i\leq n)$类事件之一（$\displaystyle\sum_{i=1}^{n}p_i=1$）。
+    记$N_i(t)$为$(0,t]$内$i$类事件发生次数，则$N_i(t)$是速率为$\lambda p_i$的泊松过程。
+
+    \textbf{证明：}独立增量性显然。下计算：
+
+    （1）\begin{align*}
+        P(N_i(t,t+s]=1) &= P(N(t,t+s]=1)\cdot p_i +o(s)\\
+        &= (\lambda s + o(s))p_i+o(s)\\
+        &= \lambda p_i s+o(s)
+    \end{align*}
+
+    （2）\[P(N_i(t,t+s]\geq 2) \leq P(N(t,t+s]\geq 2)=o(s)\]
+    即$P(N_i(t,t+s]\geq 2)=o(s)$。综上，$N_i(t)$为速率为$\lambda p_i$的泊松过程。
+       
+\end{mybox}
+
+\begin{mybox}[blue]{泊松过程的非时齐分流}
+    对于速率为$\lambda$的泊松过程$N(t)$，时刻$s$发生的事件有$p_i(s)$的概率被归入$i(1\leq i\leq n)$类事件之一（$\displaystyle\sum_{i=1}^{n}p_i(s)=1$）。
+    记$N_i(t)$为$(0,t]$内$i$类事件发生次数，则$N_i(t)\sim P(\lambda\displaystyle\int_0^t p_i(x)\dd x)$，但不是泊松过程（为非时齐过程，下面将会予以证明）。
+
+
+    
+\end{mybox}
+
+\subsection{非时齐泊松过程}
+\begin{mybox}[blue]{定义}
+    设$N(t)$是一个随机过程，且还满足下列三条性质：
+\begin{enumerate}
+    \item $N(0)=0$；
+    \item 具有独立增量性；
+    \item 增量$N(t+s)-N(t)$的分布满足：
+    \[P(N(t+s)-N(t)=1)=\lambda(t) s +o(s), P(N(t+s)-N(t)\geq 2)=o(s)\]
+    其中$\lambda(t)$为强度函数。
+\end{enumerate}
+则称：$N(t)$为非时齐泊松过程。显然，此时平稳增量性不一定满足，故非时齐泊松过程不一定是泊松过程。
+\end{mybox}
+
+\begin{mybox}[red]{性质：$N(t)$的分布推导}
+我们介绍与前面不同的第二种方法：
+
+固定一个$s$，设 $P_k(t) = P(N(s,s+t] = k), k\in N$，我们归纳得出最后结果：
+
+注意到
+\[P_0(t+h)=P(N(s,s+t]=0)P(N(s+t, s+t+h]=0)=P_o(t)(1-\lambda(s+t)h+o(h))\]
+整理有
+\[\displaystyle\lim_{h\to0} \dfrac{P_0(t+h)-P_0(t)}{h}=-\lambda(s+t)P_0(t)\]
+解得
+\[P_0(t)=e^{-\int_{s}^{s+t}\lambda(x)\dd x}\]
+
+归纳奠基得证，假设已知
+\[
+P_k(t) = \frac{\left( \int_s^{s+t} \lambda(x) \dd x \right)^k}{k!} \, e^{ -\int_s^{s+t} \lambda(x) \dd x }.
+\]
+考虑短时间 $h$：
+\[
+P_{k+1}(t+h) = P(N(t) = k) \cdot P(N(t,t+h] = 1) + P(N(t) = k+1) \cdot P(N(t,t+h] = 0) + o(h),
+\]
+即
+\[
+P_{k+1}(t+h) = P_k(t) \cdot [\lambda(t) h + o(h)] + P_{k+1}(t) \cdot [1 - \lambda(t) h + o(h)] + o(h).
+\]
+整理得
+\[
+P_{k+1}(t+h) - P_{k+1}(t) = \lambda(t) h \, P_k(t) - \lambda(t) h \, P_{k+1}(t) + o(h).
+\]
+两边除以 $h$，令 $h \to 0$：
+\[
+P_{k+1}'(t) = \lambda(t) P_k(t) - \lambda(t) P_{k+1}(t).
+\]
+代入 $P_k(t)$ 表达式，可解得 $P_{k+1}(t) = \frac{\left( \int_s^{s+t} \lambda(x) ddx \right)^{k+1}}{(k+1)!} e^{ -\int_s^{s+t} \lambda(x) \dd x }$ ，由数学归纳法得证。
+
+最终结论：
+\[N(s,s+t]\sim P(\displaystyle\int_{s}^{s+t}\lambda(x)\dd x)\]
+\end{mybox}
+
+\begin{mybox}[red]{非时齐泊松过程的到达时刻条件分布}
+同泊松过程的计算方法，我们计算
+\begin{align*}
+    &P(s_1\leq S_1 <s_1+ ds_1, \cdots, s_n\leq S_n<s_n+ds_n, N(t)=n)\\
+    &=\prod_{i=1}^{n} P(N(s_i, s_i+ds_i]=1)*P(N((0,t] \textbackslash \cup_{i=1}^n(s_i, s_i+ds_i])=0)\\
+    &=e^{-\int_{0}^{t}\lambda(x)\dd x}\prod_{i=1}^{n} \int_{s_i}^{s_i+\dd s_i}\lambda(x)\dd x 
+\end{align*}
+则条件概率\begin{align*}
+    &P(s_1\leq S_1 <s_1+ ds_1, \cdots, s_n\leq S_n<s_n+ds_n|N(t)=n)\\
+    &=\dfrac{P(s_1\leq S_1 <s_1+ ds_1, \cdots, s_n\leq S_n<s_n+ds_n, N(t)=n)}{P(N(t)=n)}\\
+    &=\dfrac{e^{-\int_{0}^{t}\lambda(x)\dd x}\prod_{i=1}^{n} \int_{s_i}^{s_i+\dd s_i}\lambda(x)\dd x}{e^{-\int_{0}^{t}\lambda(x)\dd x}\dfrac{(\int_{0}^{t}\lambda(x)\dd x)^n}{n!}}\\
+    &=\dfrac{n!\prod_{i=1}^{n} \int_{s_i}^{s_i+\dd s_i}\lambda(x)\dd x}{(\int_{0}^{t}f(x)\dd x)^n}
+\end{align*}
+
+\end{mybox}
+
+\subsection{条件随机过程}
+\begin{mybox}[blue]{定义}
+    设正随机变量$\Lambda\sim G$，若在$\Lambda=\lambda$的条件下，计数过程$N(t)$为泊松过程，则称其为条件泊松过程。
+
+    直观上理解，条件泊松过程不具有独立增量性，因为当我们知道一个增量的大小时，我们可以掌握一些$\Lambda$的分布信息，进而掌握下一个增量的部分信息。
+    
+    \textbf{因此，条件泊松过程不是泊松过程。}
+\end{mybox}
+
+\begin{mybox}[red]{性质1：$N(t)$的分布}
+    此时
+    \[P(N(t,t+s]=k|\Lambda=\lambda)=e^{-\lambda s}\dfrac{(\lambda s)^k}{k!}\]
+    则
+    \[P(N(t,t+s]=k)=\int_0^{+\infty} e^{-\lambda s}\dfrac{(\lambda s)^k}{k!}\dd G(\lambda)\]
+
+    由此可见：条件随机过程有平稳增量，但是不具有独立增量（比如说取$k=0$，无法直接相乘）
+\end{mybox}
+
+\begin{mybox}[green]{例：计算$N(t)$的均值和方差}
+    \textbf{解：}
+    \[E[N(t)]=E[E[N(t)|\Lambda=\lambda]]=E[\lambda t]=tE[\Lambda]\]
+    \[E[N^2(t)]=E[E[N^2(t)|\Lambda=\lambda]]=E[\lambda^2t^2+\lambda t]=t^2E[\Lambda^2]+tE[\Lambda]\]
+    \[Var[N(t)]=t^2Var[\Lambda^2]+tE[\Lambda]\]
+\end{mybox}
+
+\begin{mybox}[red]{性质2:从$N(t)$的信息反推$\Lambda$的分布}
+    若已观测到$N(t)=n$，求$\Lambda$此时的条件分布。
+
+    \begin{align*}
+        P(\Lambda=\lambda|N(t)=n)
+        &=\dfrac{P(\Lambda=\lambda, N(t)=n)}{P(N(t)=n)}\\
+        &=\dfrac{e^{-\lambda t}\dfrac{(\lambda t)^n}{n!}\dd G(\lambda)}{\displaystyle\int_{0}^{+\infty}e^{-\lambda t}\dfrac{(\lambda t)^n}{n!}\dd G(\lambda)}\\
+    \end{align*}
+即分布函数
+\[P(\Lambda\leq x|N(t)=n)=\dfrac{\displaystyle\int_{0}^{x}e^{-\lambda t}\dfrac{(\lambda t)^n}{n!}\dd G(\lambda)}{\displaystyle\int_{0}^{+\infty}e^{-\lambda t}\dfrac{(\lambda t)^n}{n!}\dd G(\lambda)}
+=\dfrac{\displaystyle\int_{0}^{x}e^{-\lambda t}\lambda^n\dd G(\lambda)}{\displaystyle\int_{0}^{+\infty}e^{-\lambda t}{\lambda^n}\dd G(\lambda)}\]
+\end{mybox}
+
+\subsection{复合泊松过程}
+\begin{mybox}[blue]{定义}
+    设$\{N(t)\}$为一个泊松过程，$\{Y_n\}$是独立同分布的随机变量，随机过程$\{X(t),t\geq 0\}$满足
+    \[X(t)=\displaystyle\sum_{i=1}^{N(t)}Y_i\]
+    则称$\{X(t),t\geq 0\}$为一个复合泊松过程。
+    \newline
+    
+    \textbf{常见的例子如：}顾客到达商店的间隔服从独立、同均值的指数分布，且消费金额服从分布$Y$，则截至时刻$t$的营业总额$X(t)=\displaystyle\sum_{i=1}^{N(t)}Y_i$为复合泊松过程。
+\end{mybox}
+
+\begin{mybox}[green]{经典问题：复合泊松过程的期望、方差计算}
+    在概率论中我们学过，用特征函数的方法求解复合变量的数字特征，通常是更简便的选择。
+    \begin{align*}
+        \phi_{X(t)}(u)&=E[e^{iu\sum_{i=1}^{N(t)}Y_i}]\\
+        &=\sum_{k=0}^{+\infty}E[e^{iu\sum_{i=1}^{k}Y_i}]P(N(t)=k)\\
+        &=\sum_{k=0}^{+\infty}(E[e^{iuY}])^kP(N(t)=k)\\
+        &=\sum_{k=0}^{+\infty}\phi_Y^k(u)\dfrac{(\lambda t)^k}{k!}e^{-\lambda t}\\
+        &=e^{\lambda t(\phi_Y(u)-1)}   
+    \end{align*}
+因此\[\phi_{X(t)}'(u)=e^{\lambda t(\phi_Y(u)-1)}\lambda t\phi_Y'(u),\:\phi_{X(t)}''(u)=\lambda te^{\lambda t(\phi_Y(u)-1)}(\phi_Y''(u)+\lambda t(\phi_Y'(u))^2)\]
+则\[E[X(t)]=-i\phi_{X(t)}'(0)=\lambda tE[Y]\]
+\[E[X^2(t)]=-\phi_{X(t)}''(0)=\lambda t(E[Y^2]+\lambda t E^2[Y]),\:Var[X(t)]=\lambda t E[Y^2]\]
+\end{mybox}
+
+\begin{mybox}[green]{例：人大书习题3.11}
+设机器受到冲击的过程为速率为$\lambda$的泊松过程，每次冲击会带来$Y\sim Exp(\mu)$的损害，且每次损害相互独立。当累计损坏达到$A$的时候，系统停止，求系统运行的平均时长。
+
+\textbf{解：}系统运行的时间设为$T$，截至时间$t$受到的总损害记为$H(t)=\displaystyle\sum_{i=1}^{N(t)} Y_i$。
+
+注意到事件$\{T>t\}\iff\{H(t)\leq A\}$，因此可计算$T$的分布：
+\begin{align*}
+    P(T>t)&=P(H(t)\leq A)\\
+    &=P(N(t)=0)+\sum_{n=1}^{+\infty}P(N(t)=n)P(\sum_{k=1}^{n}Y_i\leq A)\\
+    &=e^{-\lambda t}+e^{-\lambda t}\sum_{n=1}^{+\infty}\dfrac{(\lambda t)^n}{n!} \int_{0}^{A}\dfrac{\mu^n x^{n-1}e^{-\mu x}}{(n-1)!}\dd x
+\end{align*}
+则\begin{align*}
+    E[T]&=\int_{0}^{+\infty} (e^{-\lambda t}+e^{-\lambda t}\sum_{n=1}^{+\infty}\dfrac{(\lambda t)^n}{n!} \int_{0}^{A}\dfrac{\mu^n x^{n-1}e^{-\mu x}}{(n-1)!}\dd x)\dd t\\
+    &=\dfrac{1}{\lambda}+\sum_{n=1}^{+\infty}\int_{0}^{+\infty}\dfrac{(\lambda t)^ne^{-\lambda t}}{n!}\dd t\int_{0}^{A}\dfrac{\mu^n x^{n-1}e^{-\mu x}}{(n-1)!}\dd x\\
+    &=\dfrac{1}{\lambda}+\dfrac{1}{\lambda}\sum_{n=1}^{+\infty}\int_{0}^{A}\dfrac{\mu^n x^{n-1}e^{-\mu x}}{(n-1)!}\dd x\\
+    &=\dfrac{1}{\lambda}+\dfrac{1}{\lambda}\int_{0}^{A}\mu \dd x =\dfrac{1+\mu A}{\lambda}
+\end{align*}
+\end{mybox}
+
+\section{更新过程}
+\subsection{更新过程的定义与基本性质}
+\begin{mybox}[blue]{定义1 更新过程}
+    对于泊松过程，我们知道其等待间隔相互独立，服从$Exp(\lambda)$，而对于一般的计数过程，有时虽然等待间隔独立同分布，但不一定服从指数分布。由此引入更一般的计数过程：更新过程。
+
+    \textbf{更新过程：等待间隔独立同分布的计数过程。}
+
+    此时，事件可称为“更新”，等待间隔也可称为“更新间隔”。
+\end{mybox}
+
+\begin{mybox}[red]{性质0：等价事件的转换}
+\textbf{重要性质1：}$S_n\leq t \iff N(t)\geq n$，等价的有：$S_n> t \iff N(t)< n$
+
+\textbf{重要性质2：}$N(t)=n\iff S_n\leq t<S_{n+1}$，等价的有：\textbf{$S_{N(t)}\leq t<S_{N(t)+1}$}
+
+\textbf{因此，$P(N(t)=n)=P(S_n\leq t<S_{n+1})=P(S_n\leq t)-P(S_{n+1}\leq t)=F_n(t)-F_{n+1}(t)$}
+\end{mybox}
+
+\begin{mybox}[green]{例：人大书习题4.2}
+    当更新间隔$X_n\sim Ga(n,\lambda)$时，求$N(t)$分布。
+
+\textbf{解：}此时$S_k\sim Ga(kn,\lambda), S_{k+1}\sim Ga(kn+n,\lambda)$
+\[P(N(t)=k)=P(S_k\leq t)-P(S_{k+1}\leq t)=\sum_{i=nk}^{+\infty}\dfrac{(\lambda t)^i}{i!}e^{-\lambda t}-\sum_{i=nk+n}^{+\infty}\dfrac{(\lambda t)^i}{i!}e^{-\lambda t}=\sum_{i=nk}^{nk+n-1}\dfrac{(\lambda t)^i}{i!}e^{-\lambda t}\]
+其中$P(S_k\leq t)$的计算用到了泊松过程中提到的恒等式。
+\end{mybox}
+\begin{mybox}[red]{性质1：极限定理}
+我们可以计算泊松过程的$N(t)$分布，但是对于一般的更新过程，我们只能对其大小进行估计。
+
+令更新间隔均值$\lambda=E[X]$，我们有\textbf{极限定理：}
+\[\dfrac{N(t)}{t}\to\dfrac{1}{\lambda}\quad a.s.\]
+\textbf{证明：}注意到性质0-2:\[\dfrac{S_{N(t)}}{N(t)}\leq\dfrac{t}{N(t)}<\dfrac{S_{N(t)+1}}{N(t)}\]
+
+由强大数定律：\[\dfrac{S_{N(t)}}{N(t)}\to\lambda,\: \dfrac{S_{N(t)+1}}{N(t)+1}\to\lambda\quad a.s.\]
+
+令$t\to\infty$，夹逼可得\[\dfrac{N(t)}{t}\to\dfrac{1}{\lambda}\quad a.s.\]
+\end{mybox}
+\subsection{更新过程的极限定理}
+
+\begin{mybox}[blue]{定义2：更新函数}
+记$m(t)=E[N(t)]$为更新函数。
+\end{mybox}
+
+\begin{mybox}[red]{性质2-1：更新函数的表达式}
+    设等待间隔的分布函数为$F$，以$F_n$表示$F$的$n$次卷积，则$F_n$表示的是$S_n=\sum_{i=1}^{n}X_i$的分布函数。
+
+    则有更新函数表达式\[m(t)=\sum_{n=1}^{+\infty}P(N(t)\geq n)=\sum_{n=1}^{+\infty}P(S_n\leq t)=\sum_{n=1}^{+\infty} F_n(t)\]
+
+    但为了称其为一个“函数”，我们必须要求它在每个点处的取值都是有限的。为了证明之，注意到：
+    \[F_{n+m}(t)=P(S_{n+m}\leq t)\leq P(S_n\leq t)P(S_{n+m}-S_n\leq t)=F_n(t)F_m(t)\]
+
+    易知$\displaystyle\lim_{n\to\infty}F_n(t)=0$，则$\forall t>0, \exists m$使得$F_m(t)<1$， 因此对于$n=km+r, F_n(t)\leq (F_m(t))^k$
+    \[m(t)=\sum_{i=1}^{+\infty}F_n(t)\leq m\sum_{i=0}^{+\infty} (F_m(t))^i=\dfrac{m}{1-F_m(t)}<+\infty\]  
+\end{mybox}
+
+\begin{mybox}[yellow]{补充知识：卷积与Laplace变换}
+    \textbf{卷积：非负变量}$X,Y$的分布函数分别为$F,G$，那么$X+Y$的分布函数
+    \[H(x)=\int_{0}^{x}F(x-t)\dd G(t)\]
+    为$F,G$的卷积，记为$H=F*G$。根据其概率论定义，容易验证其加法的交换性。
+
+\textbf{Laplace变换：}
+    \[\mathcal{L}F(s)=\int_{0}^{+\infty}e^{-xs}\dd F(x)=E[e^{-sX}]<1,\: s>0\]
+
+\textbf{性质：}若$H=F*G$，则有$\mathcal{L}H=\mathcal{L}F\cdot\mathcal{L}G$，这由期望定义式显然。
+
+{\color{red}\textbf{注：为什么这里不直接用特征函数？因为Laplace变换能保证：当更新过程非退化的时候，$\mathcal{L}F(s)<1$对$s>0$必然成立，从而使得其能用于无穷级数中。
+此外值得注意的是，Laplace变换在标准函数空间上是双射。由于这部分内容并没有在随机过程的课本上引出，加上鄙人学术不精，因此也无法给出其细节证明，但可以帮助理解很多卷积相关的结论：}}
+\begin{enumerate}
+    \item 已知$F$时，$h=h*F$仅有解$h(x)=0$
+
+    实际上，同取Laplace变换有$\mathcal{L}h(s)=\mathcal{L}h(s)\cdot \mathcal{L}F(s)$，解得$\mathcal{L}h(s)=0$，因此$h(x)=0$
+    \item 对更新函数作Laplace变换有
+     \[\mathcal{L}m(s)=\sum_{n=1}^{+\infty}\mathcal{L}F^n(s)=\dfrac{\mathcal{L}F(s)}{1-\mathcal{L}F(s)}, s>0\]
+    \[\mathcal{L}m(s)=\mathcal{L}F(s)+\mathcal{L}m(s)\mathcal{L}F(s)\:\Rightarrow \:m=F+m*F\]
+
+\end{enumerate}
+\end{mybox}
+
+
+\begin{mybox}[blue]{更新方程}
+    设更新过程的等待间隔分布为$F$，$h(t)$局部有界，则函数方程
+    \[B(t)=h(t)+\int_{0}^{t}B(t-s)\dd F(s)\]的唯一解为
+    \[B(t)=h(t)+\int_{0}^{t}h(t-s)\dd m(s)\]
+
+\textbf{证明：}更新方程即$B=h+B*F$，作Laplace变换变为$\mathcal{L}B=\mathcal{L}h+\mathcal{L}B\mathcal{L}F$。
+
+由此解得\[\mathcal{L}B=\dfrac{\mathcal{L}h}{1-\mathcal{L}F}=\mathcal{L}h+\mathcal{L}h\mathcal{L}m\]
+则方程的唯一解为\[B=h+h*m\]
+该解的局部有界性显然。
+\end{mybox}
+
+\begin{mybox}[red]{性质2-2:推论}
+    \begin{enumerate}
+        \item $m(t)\to\infty$，这是由于$\forall n\in N, F_n(t)\to 1$。
+        \item 更新函数与更新间隔分布的关系式，可以用于二者的互推：\[m(t)=F(t)+m*F(t)\]
+        \item $m(t)$可以唯一确定一个分布$F$，进而确定一个更新过程。这是由Laplace变换保证：
+        \[\mathcal{L}m(t)=\sum_{i=1}^{+\infty}(\mathcal{L}F(t))^n=\dfrac{\mathcal{L}F(t)}{1-\mathcal{L}F(t)},\: \mathcal{L}F(t)=\dfrac{\mathcal{L}m(t)}{\mathcal{L}m(t)+1}\]
+        由Laplace变换的双射性质得证。
+    \end{enumerate}
+\end{mybox}
+
+
+\begin{mybox}[blue]{定义3:停时}
+对于更新过程的等待间隔$\{X_n\}$，若\textbf{正整数变量}$N$满足：事件$N=n$只和$X_1,\cdots, X_n$有关，而与$X_{n+1}\cdots$均无关，则称$N$是$\{X_n\}$的一个停时。
+
+\textbf{注：}
+\begin{enumerate}
+    \item 换句话说：我们只根据$X_1,\cdots,X_n$的观测值就能确定事件$T\leq n$是否发生；
+    \item 上述$N=n$可以改成$N\leq n$，容易发现两个定义是等价的。
+\end{enumerate}
+
+\textbf{例1（更新过程中最常用的停时）：}$N(t)+1$，这是因为$N(t)+1 = n\iff S_{n-1}\leq t <S_n$；
+
+\textbf{例2：}设$X_i\sim Exp(\lambda),\: a>0$，定义$N=min\{n|X_1+\cdots+X_n>a\}$，则$N$是一个停时，因为仅看$X_1,\cdots,X_n$的值，即可判断是否有$N\leq n$。
+\end{mybox}
+
+\begin{mybox}[red]{性质2：Wald方程}
+    若$N$是独立同分布的随机变量列$\{X_n\}$的一个停时，记$E[X]=E[X_i]$，若$E[X], E[N]$均有界，则有
+    \[E[\sum_{i=1}^{N}X_i]=E[N]E[X]\]
+
+\textbf{证明：}注意到\[E[\sum_{i=1}^{N}X_i]=E[\sum_{i=1}^{+\infty}X_iI_{[i\leq N]}]=\sum_{i=1}^{+\infty}E[X_iI_{[i\leq N]}]=\sum_{i=1}^{+\infty}E[X]E[I_{[i\leq N]}]=E[X]E[N]\]
+\textbf{注：}\begin{itemize}
+    \item 第二个等号由控制收敛定理保证
+    \item 第三个等号由独立性保证，因为$N\geq i$的反面是$N\leq i-1$，与$X_i$无关。
+    \item 有限期望用于保证控制收敛定理，若没有此前提，等号可能不成立！
+    \textbf{\color{red}\item 经典错误证明：取条件于$N(t)=n$，在此条件下，每个更新间隔的期望不一定是$\mu$！}
+\end{itemize}
+\end{mybox}
+
+\begin{mybox}[green]{例：（何书3.2-3）}
+    设$\{Y_n\}$独立同分布，且$P(Y_i=1)=p, P(Y_i=-1)=1-p$。定义$X_0=0, X_n=\displaystyle\sum_{i=1}^{n}Y_i$，随机变量$T=\inf\{n|X_n=a\}, a\in N^+$，证明：$E[T]<+\infty\iff p>0.5$。
+
+    \textbf{证明：首先，$T$是一个停时。}这是因为$T= n$等价于$X_i\neq a(1\leq i\leq n-1), X_n=a$.
+
+    因此，当$E[T]<\infty$时，\[E[X_T]=E[Y]E[T]=(2p-1)E[T]>0\]得到$p>0.5$。
+
+    另一方面，当$p>0.5$时，设$f(a)=E[T]$
+    
+    则由无记忆性：\[f(a)=f(a-1)+f(1)\]
+    而$f(1)=p+(1-p)(1+f(2))$，在前式代入$a=1$有$f(2)=2f(1)$，解得\[f(1)=\dfrac{1}{2p-1}, f(a)=\dfrac{a}{2p-1}<\infty\]
+\end{mybox}
+\begin{mybox}[red]{性质3：基本更新定理}
+\textbf{若更新过程的平均更新间隔$\lambda<+\infty$，则有：$\dfrac{m(t)}{t}\to\dfrac{1}{\lambda}$}
+\newline
+
+\textbf{证明：}由Wald方程：
+    \[E[S_{N(t)+1}]=E[X_1+\cdots+X_{N(t)+1}]=(m(t)+1)\lambda\]
+    
+    一方面，由$S_{N(t)+1}>t$知：$\lambda(m(t)+1)>t$；
+    
+    一方面，为了得到$m(t)$的上界，考虑把$N(t)$拉大（压缩间隔）：记截断变量$Y_i=\begin{cases}
+        X_i, X_i<M\\
+        M, X_i\geq M
+    \end{cases}$
+
+    设对应的均值为$\mu$，更新函数为$l(t)$。由Wald方程：\[t+M>E[Y_1+\cdots+Y_{N(t)+1}]=(l(t)+1)\mu\]
+    \[m(t)\leq l(t)<\dfrac{t+M}{\mu}-1\]
+
+同除以$t$取极限\[\dfrac{1}{\lambda}\leq \liminf_{t\to\infty}\dfrac{m(t)}{t}\leq\limsup_{t\to\infty}\dfrac{m(t)}{t}\leq\dfrac{1}{\mu}\]
+
+而\[|\mu-\lambda|\leq\int_{M}^{+\infty}(x-M)\dd F(x)\]
+
+由于$\int_{0}^{+\infty}\dd F(x), \int_{0}^{+\infty}x\dd F(x)$均存在且收敛，因此由Cauchy准则：$M\to\infty$时有$\mu\to\lambda$，则有
+\[\lim_{t\to\infty}\dfrac{m(t)}{t}=\dfrac{1}{\lambda}\]
+\end{mybox}
+
+
+\begin{mybox}[green]{例：（何书3.3-1）}
+    设更新过程的更新间隔$E[X_{2i-1}]=U, E[X_{2i}]=V$，且$U+V<\infty$，求$\displaystyle\lim_{t\to+\infty}\dfrac{N(t)}{t},\: \displaystyle\lim_{t\to+\infty}\dfrac{m(t)}{t}$.
+
+    \textbf{解：}考虑新的更新间隔$Y_i=X_{2i-1}+X_{2i}$，对应的计数记为$L(t)$，则$2L(t)\leq N(t)\leq 2L(t)+1$。
+
+    因此\[\displaystyle\lim_{t\to+\infty}\dfrac{N(t)}{t}=2\displaystyle\lim_{t\to+\infty}\dfrac{L(t)}{t}=\dfrac{2}{U+V},\: \displaystyle\lim_{t\to+\infty}\dfrac{m(t)}{t}=2\displaystyle\lim_{t\to+\infty}\dfrac{E[L(t)]}{t}=\dfrac{2}{U+V}\]
+\end{mybox}
+
+\begin{mybox}[green]{例：基本更新定理的推广}
+    \textbf{若更新过程的平均更新间隔$\lambda=+\infty$，则有：$\dfrac{m(t)}{t}\to0$}
+
+    \textbf{证明：}同性质3方法：为了得到$m(t)$的上界，考虑把$N(t)$拉大，也就是把间隔压缩：
+    
+    记随机变量$Y_i=\begin{cases}
+        X_i, X_i<M\\
+        M, X_i\geq M
+    \end{cases}$，对应的均值为$\mu$，更新函数为$l(t)$。
+
+    由Wald方程：\[t+M>E[Y_1+\cdots+Y_{N(t)+1}]=(l(t)+1)\mu\geq(m(t)+1)\mu\]
+同除以$t$取极限\[0\leq\limsup_{t\to\infty}\dfrac{m(t)}{t}\leq\dfrac{1}{\mu}\]
+
+而\[\mu\geq\int_{0}^{M}x\dd F(x)\]
+
+由于$\displaystyle\int_{0}^{+\infty}x\dd F(x)=+\infty$，因此$M\to\infty$时有$\mu\to\infty$，则有$\displaystyle\lim_{t\to\infty}\dfrac{m(t)}{t}=0$
+\end{mybox}
+
+\begin{mybox}[red]{性质4：Blackwell定理}
+    设平均更新间隔为$\lambda$。
+
+    若等待间隔不是格点随机变量，那么对$b>a>0$，有
+    \[m(b+t)-m(a+t)\to\dfrac{b-a}{\lambda}\]
+    当$m'(t)$连续有界时，可由此得出$m'(t)\to\dfrac{1}{\lambda}$
+\newline
+
+对于格点随机变量：$X$的取值仅为$d$的整数倍，则在$nd$处的更新次数期望为$E[N(nd)-N(nd-d)]\to\dfrac{d}{\lambda}$
+
+这一定理只要求掌握结论。
+\end{mybox}
+
+\begin{mybox}[red]{性质5:关键更新定理}
+    若$X$不是格点的，且$h(x)\in L^1[0,+\infty)$，则有
+    \[\lim_{t\to\infty}\int_{0}^{t}h(t-s)\dd m(s) =\dfrac{1}{\lambda}\int_{0}^{+\infty}h(x)\dd x\]
+这一定理只要求掌握结论。
+\end{mybox}
+
+\begin{mybox}[red]{重要应用：推导$S_{N(t)}$的分布}
+    \textbf{解：}注意到对于$x<t$，有
+    \begin{align*}
+        P(S_{N(t)}\leq x)&=\sum_{n=0}^{+\infty} P(S_{N(t)}\leq x, N(t)=n)\\
+        &= \sum_{n=0}^{+\infty} P(S_{n}\leq x, S_n\leq t<S_{n+1})\text{（等价事件的转换）}\\
+        &= \sum_{n=0}^{+\infty} P(S_{n}\leq x, S_{n+1}> t) \\
+        &= P(S_0\leq x, S_1>t) + \sum_{n=1}^{+\infty} \int_{0}^{x}P(S_{n}\leq x, S_{n+1}> t|S_n=s)\dd F_n(s)\\
+        &= \bar{F}(t)+ \sum_{n=0}^{+\infty} \int_{0}^{x}P(X_{n+1}> t-s)\dd F_n(s)\\
+        &= \bar{F}(t)+ \sum_{n=0}^{+\infty} \int_{0}^{x}\bar{F}(t-s)\dd F_n(s)\\
+        &= \bar{F}(t)+ \int_{0}^{x} \sum_{n=1}^{+\infty}\bar{F}(t-s)\dd F_n(s)\\
+        &= \bar{F}(t)+ \int_{0}^{x} \bar{F}(t-s)\dd m(s)
+    \end{align*}
+\end{mybox}
+
+\subsection{交替更新过程}
+\begin{mybox}[blue]{交替更新过程}
+    设一个系统有相互独立的开关两个状态（先开后关），其中第$n$次开的时长为$Y_n$，第$n$次关的时长为$Z_n$，且$(Y_n,Z_n)$独立同分布。则这一过程称为交替更新过程。
+
+\end{mybox}
+
+\begin{mybox}[red]{重要性质：$t$时刻状态的极限分布}
+    若$E[Y+Z]<\infty$，且$F$不是格点的，则$t$时刻处于开状态的概率$P(t)\to \dfrac{E[Y]}{E[Y]+E[Z]}(t\to+\infty)$。
+
+    \textbf{证明：}记$A,B,F$分别为$Y,Z,Y+Z$的分布函数，则
+    \begin{align*}
+        P(t)&=P(Y_1>t)+\sum_{n=1}^{+\infty} P(Y_1+Z_1+\cdots+Y_n+Z_n\leq t <Y_1+Z_1+\cdots+Y_n+Z_n+Y_{n+1})\\
+        &= \bar{A}(t)+\sum_{n=1}^{+\infty} \int_{0}^{t} P(Y_{n+1}>t-x)\dd F_n(x)\\
+        &= \bar{A}(t)+\int_{0}^{t}\sum_{n=1}^{+\infty} P(Y_{n+1}>t-x)\dd F_n(x)\\
+        &= \bar{A}(t)+\int_{0}^{t} \bar{A}(t-x)\dd m(x)
+    \end{align*}
+
+    取极限，结合\textbf{关键更新定理有：}
+    \[\displaystyle\lim_{t\to\infty}P(t)=\dfrac{E[Y]}{E[Y]+E[Z]}\]
+\end{mybox}
+\textbf{为什么我们要研究交替更新过程？因为很多过程都可以用交替更新过程进行建模，然后利用上面的推导结果立刻给出结果，比如：}
+
+\begin{mybox}[red]{重要结论：年龄与寿命的极限分布}
+    在一个更新过程中，记$A(t)$为$t$时刻的年龄，$Y(t)$为$t$时刻的寿命。
+    \begin{itemize}
+        \item
+        \textbf{先考虑年龄：} 
+        对于事件$A(t)\leq x$，我们可以设交替更新过程：定义开时刻为小于$x$的间隔，以及大于$x$的间隔的前$x$个时间单位，剩余时刻系统处于关闭状态，即开时刻$Y_n=\min\{X_n, x\}$。
+
+        则\[\lim_{t\to\infty}P(A(t)\leq x) = \dfrac{\int_{0}^{+\infty} P(Y_n>s)\dd s}{E[X]} = \dfrac{\int_{0}^{x} P(X_n>s) \dd s}{E[X]}=\dfrac{\int_{0}^{x} \bar{F}(s) \dd s}{E[X]}\]
+
+        \item 
+        \textbf{寿命的推导同理：}
+        对于事件$Y(t)\leq x$，我们可以设交替更新过程：定义关时刻为小于$t$的间隔，以及大于$t$的间隔的后$t$个时间单位，剩余时刻系统处于开启状态，即关时刻$Z_n=\min\{X_n, x\}$。
+        则\[\lim_{t\to\infty}P(Y(t)\leq x) = \dfrac{\int_{0}^{+\infty} P(Z_n>s)\dd s}{E[X]} = \dfrac{\int_{0}^{x} P(X_n>s) \dd s}{E[X]}=\dfrac{\int_{0}^{x} \bar{F}(s) \dd s}{E[X]}\]
+    \end{itemize}
+\end{mybox}
+
+\begin{mybox}[green]{例：何书元3.12}
+    已知甲虫横穿公路需要3分钟，汽车流的平均更新间隔为5分钟，在以下前提下分别计算甲虫被撞的概率：
+
+    （1）更新间隔服从指数分布；
+
+    （2）更新间隔服从均匀分布；
+
+    \textbf{解： }设甲虫出发的时刻为$t$，则被撞的概率为$P(R(t)<3)$
+
+    （1）此时的生存函数为$\bar{F}(x)=e^{-\frac{x}{5}}$
+
+    \[\lim_{t\to\infty}P(R(t)<3)=\dfrac{\int_{0}^{3}\bar{F}(x)\dd x}{5}=1-e^{-0.6}\]
+
+    （2）此时的生存函数为$\bar{F}(x)=1-\dfrac{x}{10}, 0\leq x\leq10$
+    
+    \[\lim_{t\to\infty}P(R(t)<3)=\dfrac{\int_{0}^{3}\bar{F}(x)\dd x}{5}=0.51\]
+\end{mybox}
+
+\begin{mybox}[red]{一些极限分布（关键：取条件于$S_{N(t)}$）}
+    \begin{enumerate}
+        \item $E[A(t)]\to\dfrac{E[X^2]}{2E[X]}$
+        
+        \textbf{证明：}前面计算了$S_{N(t)}$的分布，可得$P(S_{N(t)}=x)=\bar{F}(t-x)\dd m(x)$。我们取条件于$S_{N(t)}$：
+        \begin{align*}
+            E[A(t)]&=E[A(t)|S_{N(t)}=0]P(S_{N(t)}=0)+\int_{0}^{t}E[A(t)|S_{N(t)}=x]P(S_{N(t)}=x)\\
+            &=tP(X>t) +\int_{0}^{t}(t-x)\bar{F}(t-x)\dd m(x) \quad \text{（注：期望可以直接计算为}t-x)\\
+        \end{align*}
+        令$h(s)=s\bar{F}(s)$，则第二项
+        \begin{align*}
+        \int_{0}^{t}(t-x)\bar{F}(t-x)\dd m(x)
+        &=\int_{0}^{t}h(t-x)\dd m(x)\\
+        &\to\dfrac{1}{E[X]}\int_{0}^{+\infty}h(s)\dd s\\
+        &=\dfrac{1}{E[X]}\int_{0}^{+\infty}s\bar{F}(s)\dd s\\
+        &=\dfrac{E[X^2]}{2E[X]}
+        \end{align*}
+        \textbf{最后一步是因为：}\[E[X^2]=\int_{0}^{+\infty}P(X^2>s)\dd s=\int_{0}^{+\infty}P(X>\sqrt{s})\dd s=\int_{0}^{+\infty}P(X>t)\dd t^2=2\int_{0}^{+\infty}tP(X>t)\dd t\]
+        
+        而广义积分收敛也保证了第一项$t\bar{F}(t)\to0$，因此$E[A(t)]\to\dfrac{E[X^2]}{2E[X]}$
+    
+        \item $E[Y(t)]\to\dfrac{E[X^2]}{2E[X]}$
+        
+        \textbf{证明：}依旧取条件：
+        \begin{align*}
+            E[Y(t)]&=E[Y(t)|S_{N(t)}=0]P(S_{N(t)}=0)+\int_{0}^{t}E[Y(t)|S_{N(t)}=x]P(S_{N(t)}=x)\\
+            &=E[X-t]P(X>t) +\int_{0}^{t}E[X-(t-x)|X>t-x]\bar{F}(t-x)\dd m(x)\\
+            &\to 0+\dfrac{1}{E[X]}\int_{0}^{+\infty}E[X-s|X>s]\bar{F}(s)\dd s\\
+            &=\dfrac{1}{E[X]}\int_{0}^{+\infty}\int_{s}^{+\infty}(y-s)\dd F(y)\dd s\\
+            &=\dfrac{1}{E[X]}\int_{0}^{+\infty}\int_{0}^{y}(y-s)\dd s\dd F(y)\\
+            &=\dfrac{1}{2E[X]}\int_{0}^{+\infty}y^2\dd F(y)=\dfrac{E[X^2]}{2E[X]}\\
+        \end{align*}
+
+        \item $m(t)-\dfrac{t}{\mu}\to \dfrac{E[X^2]}{2E^2[X]}-1$
+        
+        \textbf{证明：}由Wald方程：$t+E[Y(t)]=E[S_{N(t)+1}]=(m(t)+1)\mu$，变形可得$m(t)-\dfrac{t}{\mu}\to \dfrac{E[X^2]}{2E^2[X]}-1$
+    \end{enumerate}
+
+    \textbf{总结：研究年龄和寿命，对于泊松过程，我们直接利用事件的等价转化，而对于一般的更新过程，我们经常需要取条件$S_{N(t)}$，利用容易求出的$S_{N(t)}$进行计算。}
+\end{mybox}
+
+\subsection{延迟更新过程}
+\begin{mybox}[blue]{延迟更新过程}
+    有时候我们不是从0时刻开始计数，也就是说，更新间隔$X_i$当中，$X_1$和$X_n(\{n\geq2\})$的分布不同，称之为延迟更新过程。类似的，用$N(t)$表示$(0,t]$时间段内发生的事件数。
+
+    \textbf{注： 延迟更新过程不是更新过程！更新过程要求更新间隔是同分布。}
+\end{mybox}
+
+\begin{mybox}[red]{性质}
+    我们记$G$为$X_1$的分布，$F$为$X_n(n\geq2)$的分布，
+    \begin{enumerate}
+        \item 更新函数$m(t)$的推导：
+        
+        \[m(t)=E[N(t)]=\sum_{k=1}^{+\infty} P(N(t)\geq k)=\sum_{k=1}^{+\infty} P(S_k\leq t)=\sum_{k=1}^{+\infty} G*F_{k-1}(t)\]
+
+        用于互推的方程：\[m(t)=G(t)+m*F(t)\]
+        \item 极限定理，基本更新定理，关键更新定理，Blackwell定理等结论依旧成立。
+    \end{enumerate}
+\end{mybox}
+
+\subsection{更新报酬过程}
+\begin{mybox}[blue]{更新报酬过程}
+\textbf{假设每次更新的时候，都会收获一定报酬$R_n$。但通常，这一报酬依赖于更新间隔$X_n$。因此我们通常令二维变量$(X_n,R_n)$是独立同分布的（不是$X_n,R_n$之间独立，而是对于不同的$n$这个二维变量独立），那么这一过程被称作\textbf{报酬更新过程}。}
+
+\textbf{常见场景：和费用支出相关的更新过程，例如更新元件等。}
+\end{mybox}
+
+\begin{mybox}[red]{性质：（极限情况下的）单位时间的平均报酬}
+    对标前面的极限定理与基本更新定理，平行的也有如下两个定理：
+
+    \begin{itemize}
+        \item \textbf{（1）}$\dfrac{R(t)}{t}\to \dfrac{E[R]}{E[X]}$
+        
+        \textbf{证明：}\[\dfrac{R(t)}{t}=\dfrac{R(t)}{N(t)}\dfrac{N(t)}{t}\to\dfrac{E[R]}{E[X]}\]
+
+        其中第一个极限是由于大数定律，第二个是由于前面的极限定理。
+
+        \item \textbf{（2）}$\dfrac{E[R(t)]}{t}\to \dfrac{E[R]}{E[X]}$
+        
+        \textbf{若$R_n$与$X_n$独立则显然，否则证明起来比较复杂，略去。}
+    \end{itemize}
+\end{mybox}
+
+\begin{mybox}[green]{例：何书P134 3.18}
+    自行车的使用寿命服从分布$F(t)$，当自行车摔坏或用满3年就换新车。已知一辆旧车能卖80元，一辆坏车只能卖10元，换车需要100元，求自行车每年的平均净费用。
+
+    \textbf{解：}将“换新车”作为一次更新，则这个更新的间隔$Y_n=\min\{X_n, 3\}$
+
+    计算更新间隔的期望\[E[Y_n]=\int_{0}^{+\infty}P(Y_n>s)\dd s=\int_{0}^{3}P(X_n>s)\dd s=\int_{0}^{3} \bar{F}(s)\dd s\]
+
+    而每次更新的平均净花费为\[E[R]=20P(X_n>3)+90P(X_n<3)=70F(3)+20\]
+
+    因此由更新报酬过程相关结论，平均每年的净花费为\[\dfrac{E[R]}{E[X]}=\dfrac{70F(3)+20}{\int_{0}^{3} \bar{F}(s)\dd s}\]
+\end{mybox}
+
+\subsubsection{本节例题}
+\begin{mybox}[green]{求条件概率}
+    对于更新过程，求概率\[P(R(t)>x|A(t)=s)\]
+
+    \textbf{解：}取条件于$N(t)=n$，计算概率
+    \begin{align*}
+       P(R(t)>x|A(t)=s, N(t)=n)
+       &=P(S_{n+1}>t+x|S_n=t-s, S_n\leq t <S_{n+1})\\ 
+       &=P(S_{n+1}>t+x|S_n=t-s, S_{n+1}> t )\\ 
+       &=P(X_{n+1}>s+x|S_n=t-s, X_{n+1}> s )\\ 
+       &=P(X_{n+1}>s+x|X_{n+1}> s ) \quad X_{n+1}\text{与}S_n\text{相互独立}\\
+       &=\dfrac{P(X_{n+1}>s+x)}{P(X_{n+1}>s)}=\dfrac{\bar{F}(x+s)}{\bar{F}(s)}
+    \end{align*}
+    最后的式子与$n$无关，因此\[P(R(t)>x|A(t)=s, N(t)=n)=\dfrac{\bar{F}(x+s)}{\bar{F}(s)}\]
+\end{mybox}
+
+
+\section{离散时间的Markov过程}
+\subsection{Markov过程}
+\begin{mybox}[blue]{Markov过程}
+    设某个随机过程的可能值集合为自然数集合$N$。当$X_n=i$时称处于$i$状态。若随机过程满足\[P(X_{n+1}=j|X_n=i, X_k=i_k(0\leq k\leq n-1))=P(X_{n+1}=j|X_n=i)\]对任意的$i_0,i_1,\cdots, i_{n-1}$成立，则称该随机过程为一个Markov链。
+
+    基于这个性质，如果再加上时间齐次性，即$\forall n, P(X_{n+1}=j|X_n=i)$一直相等，则可以良好的定义转移概率$p_{ij}=P(X_{n+1}=j|X_n=i)$
+    
+    易知$\displaystyle\sum_{j=0}^{+\infty}p_{ij}=1, \forall i\in N$，称其构成的矩阵$P$为转移矩阵。
+\end{mybox}
+
+\begin{mybox}[green]{单步时齐性和$k$步时齐性的互推}
+    \[P(X_{n+1}=j|X_n=i, X_k=i_k(1\leq k\leq n-1))=P(X_{n+1}=j|X_n=i)\]称为\textbf{单步时齐性，类似的也有$k$步时齐性:}\[P(X_{n+k}=j|X_n=i, X_k=i_k(1\leq k\leq n-1))=P(X_{n+k}=j|X_n=i)\]证明这两者等价。
+
+    \textbf{证明：显然只需要证明必要性，我们对$k$归纳。}
+
+    奠基显然，若有$k$步时齐性，则有\begin{align*}
+        &P(X_{n+k+1}=j|X_n=i, X_k =i_k(1\leq k\leq n-1))\\
+        =&\sum_{t=0}^{\infty}P(X_{n+k+1}=j|X_{n+1}=t, X_n=i, X_k =i_k(0\leq k\leq n-1))P(X_{n+1}=t|X_n=i, X_k =i_k(0\leq k\leq n-1))\\
+        =&\sum_{t=0}^{\infty}P(X_{n+k+1}=j|X_{n+1}=t, X_n=i)P(X_{n+1}=t|X_n=i)\text{（归纳假设）}\\
+        =&\sum_{t=0}^{\infty}\dfrac{P(X_{n+k+1}=j, X_{n+1}=t, X_n=i)}{P(X_{n+1}=t, X_n=i)}\dfrac{P(X_{n+1}=t, X_n=i)}{P(X_n=i)}\\
+        =&\sum_{t=0}^{\infty}\dfrac{P(X_{n+k+1}=j, X_{n+1}=t, X_n=i)}{P(X_n=i)}\\
+        =&\dfrac{P(X_{n+k+1}=j, X_n=i)}{P(X_n=i)} =P(X_{n+k+1}=j|X_n=i)
+    \end{align*}
+    因此，该过程也有$k+1$步时齐性。
+\end{mybox}
+
+\subsection{KC方程}
+\begin{mybox}[blue]{$k$步转移概率/矩阵}
+    在转移概率的基础上，类似定义$k$步转移概率：$p_{ij}(k)=P(X_k=j|X_0=i)=P(X_{n+k}=j|X_n=i),\forall n$
+
+    在转移矩阵的基础上，类似定义$k$步转移矩阵：$P(k)=(p_{ij}(k))$
+\end{mybox}
+
+\begin{mybox}[red]{KC方程——$k$步转移概率/矩阵的计算方法}
+    \textbf{转移概率的方程}
+    \[p_{ij}(n)=\sum_{l=0}^{+\infty}p_{il}(k)p_{lj}(n-k), \forall k\in \{0,1\cdots n\}\]
+
+    \textbf{理解：}
+    \begin{itemize}
+        \item \textbf{$l$是中间状态。我们把从$i$走到$j$分为两个任务走完，至于每个任务走多远，由我们自己任选。}
+    \end{itemize}
+
+    \textbf{证明：}\[RHS=\sum_{l=0}^{+\infty}P(X_k=l|X_0=i)P(X_n=j|X_k=l)\]
+    \textbf{要使得右边两个条件概率可以互相抵消，我们要利用Markov的马氏性，人为增加条件。}
+    \begin{align*}
+    RHS&=\sum_{l=0}^{+\infty}P(X_k=l|X_0=i)P(X_n=j|X_k=l, X_0=i)\\
+       &=\sum_{l=0}^{+\infty}\dfrac{P(X_k=l, X_0=i)}{P(X_0=i)}\dfrac{P(X_n=j, X_k=l, X_0=i)}{P(X_k=l, X_0=i)}\\
+       &=\sum_{l=0}^{+\infty}\dfrac{P(X_n=j, X_k=l, X_0=i)}{P(X_0=i)}\\
+       &=\dfrac{P(X_n=j, X_0=i)}{P(X_0=i)}=P(X_n=j|X_0=i)=p_{ij}(n)
+    \end{align*}
+
+    \textbf{进一步，注意到转移概率的KC方程很像矩阵乘法的公式，不难验证得到：}
+    \[P(n)=P(k)P(n-k), \forall k\in \{0,1\cdots n\}\]
+    \[P(n)=P^n(1)\]
+    \begin{itemize}
+        \item \textbf{意义：对于多步转移概率给出了解析解，如果是有限的转移矩阵，采用Jordan标准型计算即可。}
+    \end{itemize}
+\end{mybox}
+\begin{mybox}[red]{KC方程的推论不等式}
+    \[p_{ij}(n)\geq p_{il}(k)p_{lj}(n-k), \forall l\in N, k\in\{0,1\cdots, n\}\]
+\end{mybox}
+
+\subsection{首达概率}
+
+\begin{mybox}[brown]{引入首达概率前的intuition}
+    \textbf{在随机过程中，有的时候我们想研究，从一个状态转移走之后，是否会在若干时间之后，必然地回到这个起点状态来（也就是说，概率是否为1）。}
+    \newline
+
+    \textbf{为了研究这个问题，我们可以对“回到起点”这个事件进行如下“首达”的分拆。由于首达显然是互斥的，因此可以将研究的概率转化成概率求和。本人第一次见到这种思想是阅读概率论Hajek-Reyni不等式的证明时，当时觉得是奇技淫巧，现在可能有了一点感悟（？）}
+\end{mybox}
+
+\begin{mybox}[blue]{首达概率}
+    首达概率$f_{ij}(n)$，表示从状态$i$出发，用$n$步首次抵达状态$j$的概率。定义式为\[f_{ij}(n)=P(X_k\neq j(1\leq k\leq n-1), X_n=j|X_0=i)\]
+
+    很明显，这个定义式里的首达事件$Y_n=\{X_k\neq j(1\leq k\leq n-1), X_n=j|X_0=i\}$对于不同的$n$是互斥的。而这一堆$Y_n$并起来，就是想要研究的“回到起点”事件。
+
+    因此，我们再定义$f_{ij}=\displaystyle\sum_{n=1}^{\infty}f_{ij}$，表示从$i$出发回到$j$的概率。
+    特别地，$f_{ii}$即为“回到起点$i$“的概率。
+    
+    \textbf{同时值得注意，这个求和下标是从1开始，因为0代表还没有出发，不在考虑范围内。}
+\end{mybox}
+
+\begin{mybox}[red]{首达概率与转移概率的关系}
+    CK方程已经彻底解决了多步转移概率的计算问题，为了研究首达概率的性质，我们希望能让首达概率和转移概率产生联系。
+
+    \textbf{关系式：}\[p_{ij}(n)=\sum_{k=1}^{n}f_{ij}(k)p_{jj}(n-k)\]
+    \textbf{特别地，令$i=j$有}\[p_{ii}(n)=\sum_{k=1}^{n}f_{ii}(k)p_{ii}(n-k)\]
+    \textbf{直观理解：从$i$到$j$，至少要先到一次$j$($f_{ij}(k)$)，但是还要花光剩下的步骤、并保证恰好到$j$终止($p_{jj}(n-k)$)，首达次数$k$，需要自己选取。}
+\newline
+
+    \textbf{证明： }同CK方程的思路：
+    \begin{align*}
+        RHS&=\sum_{k=1}^{n}P(X_k=j, X_{k-1}\neq j, \cdots X_0\neq j|X_0=i)P(X_n=j|X_k=j)\\
+        &=\sum_{k=1}^{n}P(X_k=j, X_{k-1}\neq j, \cdots X_1\neq j|X_0=i)P(X_n=j|X_k=j, X_{k-1}\neq j, \cdots X_1\neq j, X_0=i)\\
+        &=\sum_{k=1}^{n}\dfrac{P(X_k=j, X_{k-1}\neq j, \cdots X_1\neq j, X_0=i)}{P(X_0=i)}\dfrac{P(X_n=j,X_k=j, X_{k-1}\neq j, \cdots X_1\neq j, X_0=i)}{P(X_k=j, X_{k-1}\neq j, \cdots X_1\neq j, X_0=i)}\\
+        &=\sum_{k=1}^{n}\dfrac{P(X_n=j, X_k=j, X_{k-1}\neq j, \cdots X_1\neq j, X_0=i)}{P(X_0=i)}\\
+        &=\dfrac{P(X_n=j, X_0=i)}{P(X_0=i)}=P(X_n=j|X_0=i)
+    \end{align*}
+    \textbf{其中第二行利用马氏性加条件，第四行求和概率的事件互斥，且它们的和事件为$X_n=j, X_0=i$。}
+    \newline
+\end{mybox}
+\begin{mybox}[red]{回到原问题：$i$是否能回到起点？}
+    \textbf{Remark：上述关系式其实是一个卷积}$p_{ij}=f_{ij}*p_{jj}$
+
+    在前面的更新方程里，我们采用Laplace变换的方式处理卷积，不过那里的卷积是连续性函数，这里的卷积是离散型数列。针对这种离散卷积，我们可以采用\textbf{母函数法。}
+\newline
+
+    既然我们要算$f_{ii}(n)$，那就不妨先令$i=j$，此时的卷积关系为$p_{ii}=p_{ii}*f_{ii}$，定义母函数：
+    \[A(x)=\sum_{n=0}^{+\infty} p_{ii}(n)x^n, \: B(x)=\sum_{n=1}^{+\infty} f_{ii}(n)x^n\]
+
+    则根据卷积关系有（多出来一个1是第0项要单独算，注意卷积关系的下标从1开始）
+    \[A(x)=1+A(x)B(x), B(x)=1-\dfrac{1}{A(x)}\]
+
+    而我们感兴趣的$f_{ii}=\displaystyle\sum_{n=1}^{+\infty}f_{ii}(n)=B(1^-)=1-\dfrac{1}{A(1^-)}$
+
+    {\color{red}\textbf{由此可见，$i$必然回到起点$\iff B(1^-)= 1\iff A(1^-)=\displaystyle\sum_{n=1}^{+\infty}p_{ii}(n)=\infty$}}
+
+    结合CK方程，这个问题算是得到了比较完美的解决。
+\end{mybox}
+
+\subsection{状态的关系}
+\begin{mybox}[blue]{状态之间的关系——可达、互通及其等价类}
+    对于状态$i,j$，若$\exists n$使得$p_{ij}(n)>0$，则记状态$i\rightarrow j$（$i$可达$j$）
+
+    若有$i\rightarrow j, j\rightarrow i$同时成立，则记状态$i\leftrightarrow j$（$i$与$j$互通）
+
+    \textbf{互通的传递性：}事实上，由CK方程带来的不等式，$p_{ik}(m+n)\geq p_{ij}(m)p_{jk}(n)>0, i\rightarrow k$，同理$k\rightarrow i$
+    
+    互通的反身性和交换性很容易验证，因此互通是等价关系，\textbf{可以定义等价类！}
+\end{mybox}
+
+\begin{mybox}[blue]{互通等价类}
+    设$I$为马氏链的状态空间，$i\in I$，将所有与$i$互通的状态放在一起得到集合$C=\{j|j\leftrightarrow i, j\in I\}$，即为一个等价类。
+
+    \begin{itemize}
+        \item   \textbf{不可约： }整个状态空间$I$是一个等价类。
+        \item   \textbf{闭集： }若$B\subset I$，且无法从$B$到$I-B$，则$B$是闭集。
+    \end{itemize}
+\end{mybox}
+
+\subsection{状态的分类}
+\subsubsection{常返态、暂态}
+\begin{mybox}[blue]{状态的分类——常返态、暂态}
+    对于状态$i$，如果$f_{ii}<1$，也就是说“是否回到起点$i$“这件事变成了一个概率为$f_{ii}$的Bernoulli试验，那么当次数足够多时，无法保证永远都能回到状态$i$。
+    
+    因此，\textbf{若$f_{ii}<1$，称为暂态，反之若$f_{ii}=1$，称为常返态。}
+    \newline
+
+\end{mybox}
+
+\begin{mybox}[red]{性质1:常返态的转移性}
+    若$i$为常返态，且$i\rightarrow j$，则有$i\leftrightarrow j$且$j$也常返。
+
+    \textbf{证明：}当$i\rightarrow j$时，由定义知$f_{ij}>0$，我们将从$i$到$j$视作成功。由于成功一次之后，一定会返回$i$（相当于重新进行试验），这个过程其实正是Bernoulli试验，必将以概率1成功。
+
+    也就是说，从$i$出发将会以概率为1的到达$j$，那么由于常返，必将以概率为1的返回$i$，因此$j\rightarrow i$。
+
+    \textbf{$j$的常返性：}设$p_{ij}(s), p_{ji}(t)>0, \displaystyle\sum_{n=1}^{+\infty}p_{ii}(n)\geq \displaystyle\sum_{n=1}^{+\infty}p_{ii}(s+t+n)\geq \displaystyle\sum_{n=1}^{+\infty}p_{ij}(s) p_{jj}(n) p_{ji}(t)>+\infty$，得证。
+
+    {\color{red}\textbf{总结： 同一个互通等价类内部，所有状态常返与否是一样的。}}
+\end{mybox}
+
+\begin{mybox}[red]{性质2：常返等价类是闭集}
+\textbf{若某个等价类是常返的，则这个等价类是闭集。}
+        
+\textbf{说明： }若否，由于常返必须得回去，那么这个“走出的”点也在等价类中；
+\end{mybox}
+
+\subsubsection{正常返、零常返}
+\begin{mybox}[blue]{\textbf{常返态的再分类：}正常返、零常返}
+    当$i$为常返状态时，有$\displaystyle\sum_{n=1}^{+\infty}f_{ii}(n)=1$，可求得返回$i$的步数期望$\mu_i=\displaystyle\sum_{n=1}^{+\infty}nf_{ii}(n)$，\textbf{称为平均回转时间。}
+    
+    然而，常返的充要条件并不保证平均回转时间收敛。我们可以以此进行分类：
+
+    \color{red}{\textbf{正常返：$\mu_i<\infty\quad$ 零常返：$\mu_i=\infty$}}
+\end{mybox}
+
+\begin{mybox}[red]{性质1：零常返的充要条件}
+    \textbf{在已知$i$的常返性前提下，$i$为零常返$\iff p_{ii}(n)\to 0(n\to\infty)$}
+
+    \textbf{证明：貌似非常复杂，超出了本学期的学习目标。但是笨人琢磨了一下，试图用纯分析的手法，给一个可能不严谨、且只能证明充分性的方法。}
+
+    \begin{mybox}[brown]{思考：直接算期望，研究级数}
+        继续刚才的母函数讨论。概率论知识告诉我们，对于离散分布列，如果采用母函数法，可以以求导方式计算期望：
+
+        求导有\[B'(x)=\dfrac{A'(x)}{A^2(x)}\]
+\[\mu_i=B'(1^-)=\dfrac{A'(1^-)}{A^2(1^-)}=\dfrac{\sum na_n}{(\sum a_n)^2}\]
+（其中记$a_n=p_{ii}(n)$）
+
+        我们已知的是$\sum a_n =\infty, a_n\to0$，那么由不定比无穷的Stolz引理：
+\[\lim_{n\to\infty}\dfrac{\sum na_n}{(\sum a_n)^2}=\lim_{n\to\infty}\dfrac{(n+1)a_{n+1}}{a_{n+1}(S_n+S_{n+1})}=\lim_{n\to\infty}\dfrac{n+1}{S_n+S_{n+1}}\]
+
+是不是有$S_n=o(n)$呢？答案是肯定的，这正是平均值原理$\displaystyle\lim_{n\to\infty}\dfrac{S_n}{n}=\displaystyle\lim_{n\to\infty}a_n=0$，因此\[\lim_{n\to\infty}\dfrac{\sum na_n}{(\sum a_n)^2}=\lim_{n\to\infty}\dfrac{n+1}{S_n+S_{n+1}}=\infty\]
+    \end{mybox}
+    \textbf{直观感受：零常返的话，后期回到起点的概率会相当低。}
+\end{mybox}
+
+\begin{mybox}[red]{性质1推论：零常返状态在后期的到达概率趋于0}
+    \textbf{若$j$是零常返的，则$\forall i\in I$有$p_{ij}^{(n)}\to0(n\to\infty)$}
+
+    \textbf{证明：}\[p_{ij}^{(n)}=\sum_{k=1}^{n}f_{ij}^{(k)}p_{jj}^{(n-k)}=\sum_{k=1}^{m}f_{ij}^{(k)}p_{jj}^{(n-k)}+\sum_{k=m+1}^{n}f_{ij}^{(k)}p_{jj}^{(n-k)}\leq \sum_{k=1}^{m}p_{jj}^{(n-k)}+\sum_{k=m+1}^{n}f_{ij}^{(k)}\]
+    令$n\to\infty$有\[\lim_{n\to\infty}p_{ij}^{(n)}\leq \sum_{k=m+1}^{+\infty}f_{ij}^{(k)}\]
+
+    再令$m\to\infty$，结合级数$\sum f_{ij}^{(n)}$收敛，得到\[\lim_{n\to\infty}p_{ij}^{(n)}=0\]
+\end{mybox}
+\begin{mybox}[red]{性质2：零常返和正常返的转移性}
+    若状态$i$是零常返（正常返）的，且状态$i\rightarrow j$，则状态$j$也是零常返（正常返）的。
+
+    \textbf{证明：}首先由性质1，常返态的转移性：$i\leftrightarrow j$。
+
+    再由性质2:零常返$\iff p_{ii}(n)\to0$，而$i\leftrightarrow j$确保了$p_{ii}(n)$与$p_{jj}(n)$是同阶的，由此得证。
+
+    {\color{red}\textbf{总之：同一个互通等价类内部，是否为零常返/正常返是相同的。}}
+    
+\end{mybox}
+
+\begin{mybox}[red]{性质2推论：有限的互通等价类必是正常返的}
+    \textbf{证明： }首先我们断言有限互通等价类必存在常返状态。否则$\forall i\in I, \displaystyle\sum_{n=1}^{+\infty} p_{ii}(n) <+\infty$
+
+    由于$I$元素个数有限，因此$\displaystyle\sum_{i\in I}\displaystyle\sum_{n=1}^{+\infty}p_{ii}(n)=\displaystyle\sum_{n=1}^{+\infty}1<+\infty$，矛盾！
+
+    我们再证明这个等价类不仅是常返的，还是正常返的：设转移矩阵为$P$，则转移矩阵的特征值有1。
+
+    注意到矩阵的迹为特征值之和：$\sum_{i\in I} p_{ii}(n)=tr(P^n)=\sum \lambda_i^n$
+    
+    令$n\to\infty$，左侧$\to0$，右侧至少有一个$1$，其余的要么趋于$0$要么不收敛（模长为1的复数可能不收敛），矛盾。
+    
+\end{mybox}
+
+\subsubsection{周期}
+\begin{mybox}[blue]{定义：某个状态$i$的周期}
+    （1）若$\forall n\in N, p_{ii}(n)=0$，则状态$i$的周期为$\infty$（不可能回来）；
+
+    （2）若能回来：若只可能在$d$的整倍数上回到$i$，则称$d$是有此性质的最大整数，称状态$i$的周期为$d$。
+    
+    显然，$d$可能等于1，此时称$i$是非周期的，否则是周期的。
+\end{mybox}
+
+\begin{mybox}[red]{性质：周期在等价类内部的转移性}
+若$i\leftrightarrow j$，则有$d_i=d_j$
+
+    \textbf{证明： }由于$i\leftrightarrow j$，可设$p_{ij}^{(m)}, p_{ji}^{(n)}>0$
+    
+    则$\forall k\in B_i=\{n| p_{ii}^{(nd)}>0\}$有$p_{jj}^{m+n+k_1}\geq p_{ji}^{(n)}p_{ii}^{(k_1)}p_{ij}^{(m)}>0$
+
+    则由周期的性质$d_j|k$，由任意性：$d_j|d_i$，同理$d_i|d_j$。
+    \newline
+
+    \textbf{意义： 这告诉我们，一个互通类内部的状态周期是相等的。}
+\end{mybox}
+
+\subsubsection{遍历状态}
+\begin{mybox}[blue]{遍历状态}
+    \textbf{正常返且非周期的状态$i$称为遍历状态。}
+\newline
+
+{\color{red}\textbf{为什么需要正常返？这是为了保证状态被频繁访问（平均返回时间有限），从而长期分布有正的权重。}}
+
+{\color{red}\textbf{为什么需要非周期？这是为了保证保证时间上的“均匀访问”，没有循环模式，使得极限概率稳定而不是振荡。}}
+\end{mybox}
+
+\begin{mybox}[red]{马尔可夫基本极限定理}
+    设常返状态$i$的周期$d_i(1\leq d_i \leq +\infty)$，平均回转时间为$\mu_i$，则有$\displaystyle\lim_{n\to\infty}p_{ii}^{(nd_i)}\to\dfrac{d_i}{\mu_i}$
+
+    \textbf{注：这其实就是更新过程的Blackwell定理：将回到起点视为一次更新过程（更新间隔期望$=\mu_i$）}
+\end{mybox}
+
+\begin{mybox}[red]{上述定理的推论}
+    当$j$是遍历状态（即$d_j=1,\mu_j<+\infty$）、且$\forall i\leftrightarrow j$时，有$p_{ij}^{(n)}\to\dfrac{1}{\mu_j}$。
+
+    \textbf{证明：与3.5.2性质1推论类似的手法：注意到}\[p_{ij}^{(n)}=\sum_{k=1}^{n}f_{ij}^{(k)}p_{jj}^{(n-k)}\]
+    我们知道$p_{ii}^{(n)}\to\dfrac{1}{\mu_i}$，可以应用数分中的重要技巧：将上述和分段取极限
+   \[p_{ij}^{(+\infty)} =\sum_{k=1}^{m}f_{ij}^{(k)}\dfrac{1}{\mu_i} + O(\sum_{k=m+1}^{+\infty}f_{ij}^{(k)})\]
+   再令$m\to\infty$即得证。
+\end{mybox}
+\subsubsection{建立在等价类基础上的转移矩阵分析}
+\begin{mybox}[red]{对单步/多步转移矩阵的分析}
+    对于状态集合$I$，可以将其分解为多个常返等价类与一个新集合的并集$I=\displaystyle\cup_{i=1}^n C_i \cup T$
+    
+    根据常返等价类的封闭性，粒子要么一直在某个$C_i$内运动，要么从$T$进入某个$C_i$之后，持续在这个$C_i$内运动。
+
+    按照这个规律，转移矩阵$P$可以分块成
+    \[P=\begin{pmatrix}
+        P_1 & 0 & \cdots & 0 & 0\\
+        0 & P_2 & \cdots & 0 & 0\\
+        \vdots & \vdots & \quad &  \vdots &  \vdots\\
+        0 & 0 & \cdots & P_m & 0\\
+        R_1 & R_2 & \cdots & R_m & T\\
+    \end{pmatrix}\]
+
+    则多步转移矩阵可以直接由分块乘法计算
+    \[P^n=\begin{pmatrix}
+        P_1^n & 0 & \cdots & 0 & 0\\
+        0 & P_2^n & \cdots & 0 & 0\\
+        \vdots & \vdots & \quad &  \vdots &  \vdots\\
+        0 & 0 & \cdots & P_m^n & 0\\
+        * & * & \cdots & * & *\\
+    \end{pmatrix}\]
+\end{mybox}
+
+\begin{mybox}[green]{例题：对于给定转移矩阵，进行状态分类}
+    对状态集合$\{1,2,3,4,5\}$进行分类。
+    \[P=\begin{pmatrix}
+        0.2 & 0 & 0.8 & 0 & 0\\
+        0.1 & 0.3 & 0.5 & 0.1& 0\\
+        0.2 & 0 & 0.8 & 0 & 0\\
+        0 & 0 & 0 & 0.5 & 0.5\\
+        0 & 0 & 0 & 0.8 & 0.2\\
+    \end{pmatrix}\]
+
+    \textbf{解：}分析可知，1与3是互通的，4与5是互通的，分别构成两个等价类。
+
+    \textbf{又因为状态数有限，根据性质2推论，必定是正常返等价类。}
+
+    而对于2，可以算得$p_{22}(n)=0.2^n$，因此$\sum p_{22}(n)<\infty$，是暂态。
+\end{mybox}
+
+\begin{mybox}[green]{例：证明遍历等价类}
+    马氏链I的状态集合为$\{1,2,3\}$，证明其为遍历等价类。
+    \[P=\begin{pmatrix}
+        0 & 0.5 & 0.5\\
+        0 & 0.25 & 0.75\\
+        1 & 0 & 0
+    \end{pmatrix}\]
+
+    \textbf{证明： 遍历等价类就是$d=1$的正常返等价类。}
+
+    \textbf{正常返：}首先由P直接得到$1\rightarrow2,1\rightarrow3,2\rightarrow3,3\rightarrow1,$，也就是$1,2$互通。
+
+    而$p_{21}(2)\geq p_{23}p_{31}=0.75>0$，因此$1,2,3$均互通。有限互通等价类是正常返的。
+
+    \textbf{周期：}$p_{22}>0$即可得到$d=1$。
+\end{mybox}
+\subsection{平稳分布}
+\subsubsection{初始分布}
+\begin{mybox}[blue]{初始分布}
+    设马尔可夫链 \(\{X_n, n \geq 0\}\) 的状态空间为 \(S\)。定义概率向量 
+    \[
+    \mathbf{\pi} = (\mathbf{\pi}_i, i \in S), \quad \text{其中} \quad \mathbf{\pi}_i = P(X_0 = i),
+    \]
+    满足
+    \[
+    \mathbf{\pi}_i \geq 0 \quad (\forall i \in S), \qquad \sum_{i \in S} \mathbf{\pi}_i = 1.
+    \]
+    则称 \(\mathbf{\pi}\) 为该马尔可夫链的初始分布。
+
+\end{mybox}
+\begin{mybox}[red]{计算公式}
+    设转移矩阵 \(P = (p_{ij})\)，容易证明链在时刻 \(n\) 的分布（用条件概率的定义，很容易证明）
+    \[
+    \mathbf{\pi}^{(n)} = \mathbf{\pi} P^n
+    \]
+\end{mybox}
+
+\subsubsection{平稳分布}
+\begin{mybox}[blue]{平稳分布}
+    设马尔可夫链 \(\{X_n, n \geq 0\}\) 的状态空间为 \(S\)，转移矩阵为 \(P \)。若概率分布 \(\pi\) 满足
+    \[
+    \pi P = \pi 
+    \]
+    则称 \(\pi\) 为该马尔可夫链的平稳分布（或不变分布）。 
+\end{mybox}
+
+\begin{mybox}[red]{性质1:非正常返等价类：无平稳状态}
+    \textbf{若某个等价类不是正常返的，则没有平稳状态.}
+
+    \textbf{证明：}设平稳状态为$\bm{\pi}$，则$\forall n, \bm{\pi}=\bm{\pi}P^n$
+
+    令$n\to\infty$，由3.5.2的性质1及其推论有$P^n$每个元素都趋于0，则$\bm{\pi}=\bm{0}$，矛盾。
+\end{mybox}
+
+\begin{mybox}[red]{性质2:周期为1的正常返等价类（遍历）：有唯一平稳状态}
+    \textbf{我们直接给出这一平稳状态的表达式，并给出唯一性证明：}
+
+\[\bm{\pi}=[\pi_1, \cdots, \pi_n,\cdots]=[\dfrac{1}{\mu_1}, \cdots, \dfrac{1}{\mu_n},\cdots]\]
+    其中\[\pi_j=\lim_{n\to\infty}p_{ij}^{(n)}=\dfrac{1}{\mu_j}\]
+
+    \textbf{证明：}由CK方程：
+    \[p_{ij}^{(n)}=\sum_{k}p_{ik}^{(n-1)}p_{kj}^{(1)}\]
+    令$n\to\infty$有$\pi_j = \sum_{k} \pi_k p_{kj}^{(1)}$，写成矩阵乘法即\[\bm{\pi}=\bm{\pi}P\]
+    因此这个状态是平稳的，下证明其唯一性：
+
+    若存在$\bm{a}\neq \bm{b}$均为平稳状态，那么$\bm{a}=\bm{a}P^n$，可以推出
+    \[a_i=\sum_j a_j p_{ji}^{(n)}\]
+    取极限有\[a_i=\sum_j a_j \pi_i=\pi_i\]
+
+    同理有$b_i=\pi_i$，因此矛盾。
+\end{mybox}
+
+\begin{mybox}[red]{性质2推论：遍历马氏链$n$步转移矩阵的极限}
+    对于\textbf{遍历}马氏链，若平稳状态为$\pi$（行向量表示），则可求得
+    \[\lim_{n\to\infty} P^n =\begin{pmatrix}
+        \pi \\
+        \pi \\
+        \vdots \\
+        \pi \\
+    \end{pmatrix}\]
+\end{mybox}
+
+\begin{mybox}[red]{性质3:唯一平稳状态等价于正常返等价类}
+    \textbf{马氏链$\{X_n\}$有唯一平稳状态$\iff\{X_n\}$是正常返等价类。}
+
+    \textbf{证明：}充分性即性质2，下证明必要性：若否，首先肯定至少有一个正常返等价类。
+    
+    若至少有两个等价类，设对应的转移矩阵为$P_1, P_2$，那么对应的也有平稳状态$\bm{\pi}_1, \bm{\pi}_2$。
+
+    由分块矩阵表示的转移矩阵可知，$\{X_n\}$转移矩阵$=diag\{P_1, P_2,\cdots\}$
+    
+    则构造$\bm{\pi}=[a\bm{\pi}_1, (1-a)\bm{\pi}_2, 0,\cdots]$，则有$\bm{\pi}P=[a\bm{\pi}_1P_1,(1-a)\bm{\pi}_2P_2,0,\cdots]=\bm{\pi}$
+
+    由于$a$的任意性，这个唯一平稳状态矛盾！
+\end{mybox}
+
+\begin{mybox}[green]{例题（何书4.6）判断马氏链是否有平稳状态}
+    \begin{enumerate}
+        \item $\{X_n\}$是正常返等价类
+        
+        \textbf{分析：}此即性质3，有。
+
+        \item $\{X_n\}$有正常返等价类
+        
+        \textbf{分析：}将转移矩阵的分块形式写出，对于正常返等价类存在对应的$\bm{\pi}$，再将后面补上0即可，有。
+
+        \item $\{X_n\}$全体状态非常返
+
+        \textbf{分析：}此即性质1，无。
+
+        \item $\{X_n\}$状态数有限
+
+        \textbf{分析：}状态有限代表转移矩阵有限维，转移矩阵肯定有特征值1，那么肯定有对应非0解，有。
+    \end{enumerate}
+\end{mybox}
+
+\section{连续时间的Markov链}
+\begin{mybox}[blue]{连续时间Markov链的定义}
+    与离散时间的类似，连续时间的Markov链的关键性质是不具有记忆性。
+    
+    不过，“连续”代表$X_i$的下标$i$不再局限于正整数，而是任意正实数$t$，即写为$X(t)$。
+    
+    准确的定义为：$\forall t_0<t_1<\cdots<t_{n+1}$有
+    \[P(X(t_{n+1})=j|X(t_n)=i, X(t_{n-1})=i_{n-1},\cdots, X(t_0)=i_0)=P(X(t_{n+1})=j|X(t_n)=i)\]
+
+    基于这个性质，如果再加上时间齐次性，即$s>0, P(X(t+s)=j|X(s)=i)=P(X(t)=j|X(0)=i)$，则可良定义转移概率$p_{ij}(t)=P(X(t+s)=j|X(s)=i)$
+
+    此时的转移矩阵和时间有关，即$P(t)=(p_{ij}(t))$
+\end{mybox}
+
+\subsection{KC方程}
+\begin{mybox}[red]{KC方程}
+    完全同离散形式，可证明\[p_{ij}(t+s)=\sum_{k\in I}p_{ik}(t)p_{kj}(s)\]
+    写成矩阵形式即有\[P(s+t)=P(s)P(t)\]
+
+    \textbf{猜想：如果$P(t)$是一个标量函数，这其实就是一个柯西方程，如果性质还不错（例如可导/单调……）都是可解的，所以不禁猜想矩阵函数的解也形如$P(t)=e^{tQ}$，其中$Q$是一个待定的参数矩阵。}
+
+    \color{red}\textbf{但是这只是猜想，不一定成立。}
+\end{mybox}
+
+\begin{mybox}[yellow]{例子：泊松过程是一个马氏链}
+    泊松过程中，$N(t)$的取值范围为自然数，即状态空间为$N$，由泊松分布的独立增量/平稳增量性，容易验证$N(t)$是一个马氏链。
+
+    那么为了验证上述猜想$P(t)=e^{tQ}$，先求出$P(t)$：
+
+    注意到\[p_{ij}(t)=e^{-\lambda t}(i=j), \quad p_{ij}(t)=\dfrac{(\lambda t)^{j-i}}{(j-i)!}e^{-\lambda t}(j>i)\]
+
+    \textbf{验证思路：假如上述等式成立，那么求导可以求出待定的Q，然后再返回来验证}
+
+    求导可知\[p_{ij}'(0)=-\lambda\:(j=i), \quad p_{ij}'(0)=\lambda\: (j=i+1),\quad p_{ij}'(0)=0\: (\text{other cases})\]
+
+    则\[Q=(-\lambda)\begin{pmatrix}
+    1 & -1 & 0 &\cdots\\
+    0 &  1 & -1 &\cdots\\
+    0 &  0 & 1 &\cdots\\
+    \cdots &\cdots &\cdots &\cdots
+    \end{pmatrix},\quad
+    Q^n=(-\lambda)^n\begin{pmatrix}
+        C_n^0 & C_n^1(-1)^1 & C_n^2(-1)^2&\cdots\\
+        0 &  C_n^0 & C_n^1(-1)^1 &\cdots\\
+        0 & 0 & C_n^0 &\cdots\\
+        \cdots &\cdots &\cdots &\cdots
+    \end{pmatrix}\]
+
+    则\[e^{tQ}=\sum_{n=0}^{\infty}\dfrac{(tQ)^n}{n!}=\sum_{n=0}^{\infty}(-\lambda t)^n\begin{pmatrix}
+        C_n^0 & C_n^1(-1)^1 & C_n^2(-1)^2&\cdots\\
+        0 &  C_n^0 & C_n^1(-1)^1 &\cdots\\
+        0 & 0 & C_n^0 &\cdots\\
+        \cdots &\cdots &\cdots &\cdots
+    \end{pmatrix}=P\]
+
+    \textbf{这说明，上述猜想对于泊松过程这个马氏链成立。}
+    
+    \textbf{并且从这个过程中我们发现，只要确定了$P'(0)=Q$，$P(t)$就可以随之被确定，那么$P'(0)$到底是否存在呢？}
+\end{mybox}
+
+\subsection{转移速率矩阵}
+\begin{mybox}[red]{省流版}
+    \color{red}{\textbf{一般情况下$P'(0)$是存在的，代表着转移速率，$P'(0)$的每个元记为$q_{ij}$。}}
+\end{mybox}
+
+\begin{mybox}[brown]{转移速率矩阵——即$P'(0)$}
+    首先泊松过程有一个重要的性质，就是\textbf{有限时间段内的更新次数有限}，这是一个很重要的性质。我们将其推广到马氏链，即\textbf{有限时间内转移次数有限}，称之为规则马氏链。一般来说，马氏链都默认为规则的。
+\newline
+
+    \textbf{在规则的前提下}，如果转移次数有限，那么把时间段压缩的足够小时，应该没有转移发生。也就是说
+    \[\displaystyle p_{ii}(t)\to 1= p_{ii}(0)\]
+    \textbf{规则马氏链是展开后续推导的基本前提。}
+    \begin{enumerate}
+        \item $P(t)$在0处右连续。
+
+        \textbf{证明：}我们前面已经说明了$p_{ii}(t)$是右连续的。
+        
+        注意到对于$j\neq i, p_{ij}(t)\leq 1-p_{ii}(t)\to 0=p_{ij}(0)$，因此整个$P(t)$矩阵右连续。
+
+        \item $p_{ij}(t)$是$[0, +\infty)$上的连续函数。
+        
+        \textbf{证明：}注意到增量
+        \begin{align*}
+            |p_{ij}(t+s)-p_{ij}(t)|
+            &=|\sum_{k\in I} p_{ik}(t)p_{kj}(s)-p_{ij}(t)|\\
+            &=\sum_{k\in I, k\neq j}p_{ik}(t)p_{kj}(s) +p_{ij}(t)(p_{jj}(s)-1)|\\
+            &\leq \sum_{k\in I, k\neq j}|p_{ik}(t)p_{kj}(s)| +|p_{ij}(t)(p_{jj}(s)-1)|\\
+            &\leq \sum_{k\in I, k\neq j} p_{kj}(s) + 1-p_{jj}(s)\\
+            &= 2(1-p_{jj}(s))\to0(s\to0)
+        \end{align*}
+        且上界与$t$无关，即对于任意$t$一致趋于0，因此一致连续。
+
+        \item $p_{ij}(t)$在0处右可导。
+        
+        \textbf{证明：只证明$i=j$的情况：}注意到$p_{ii}(t+s)\geq p_{ii}(t)p_{ii}(s)$
+        
+        记$g(t)=-\ln p_{ii}(t)$为$[0,+\infty)$上的连续函数，则有$g(t+s)\leq g(t)+g(s)$
+
+        若记$g(x)$在$[0,1]$上的界为$M$，有\[g(t)\leq [t]g(1)+g(\{t\})\leq (t+1)M\]
+        因此$\dfrac{g(t)}{t}$有上界，可以设$\lambda=\sup \dfrac{g(t)}{t}$
+
+        因此$\forall \varepsilon>0, \exists t, \: \dfrac{g(t)}{t}>\lambda-\varepsilon$
+
+        注意到$\dfrac{g(\dfrac{t}{2})}{\dfrac{t}{2}}\geq \dfrac{g(t)}{t}>\lambda-\varepsilon$，由此可以构造一个等比衰减至0的数列$\{t_n\}$，使得$\lambda-\varepsilon\leq \dfrac{g(t_n)}{t_n}\leq \lambda$
+
+        由函数上极限的定义有$\lambda-\varepsilon\leq \displaystyle\limsup_{x\to0} \dfrac{g(x)}{x}\leq \lambda$，结合任意性得到$\displaystyle\limsup _{x\to0}\dfrac{g(x)}{x}=\lambda$
+        
+        另一方面，记 $a = \liminf\limits_{x\to 0} \dfrac{g(x)}{x}$。取 $t_m\to 0^+$ 使得 $\dfrac{g(t_m)}{t_m}\to a$。
+        
+        对任意 $t>0$，将 $t$ 写为 $t = k_m t_m + r_m$，其中 $k_m\in \mathbb{Z}^+$，$0\le r_m < t_m$。由次可加性
+\[
+g(t) \le k_m g(t_m) + g(r_m)，
+\]
+于是
+\[
+\frac{g(t)}{t} \le \frac{k_m g(t_m)}{k_m t_m + r_m} + \frac{g(r_m)}{t}。
+\]
+令 $m\to\infty$，注意到 $g(r_m)\to 0$，得到
+\[
+\frac{g(t)}{t} \le a。
+\]
+故 $\sup\limits_{t>0} \dfrac{g(t)}{t} \le a$，即 $\lambda \le a\le a$，所以 $a = \lambda$。
+
+因此
+\[
+\lim_{t\to 0^+} \frac{g(t)}{t} = \lambda。
+\]
+
+现在由 $g(t)=-\ln p_{ii}(t)$ 及 $p_{ii}(t)\to 1$，得
+\[
+\frac{1-p_{ii}(t)}{t} = \frac{1-e^{-g(t)}}{t} = \frac{g(t)+o(g(t))}{t} \xrightarrow{t\to 0^+} \lambda。
+\]
+
+即 $p_{ii}(t)$ 在 $0$ 处右可导。
+
+\textbf{我们记$q_{ij}=p_{ij}'(0)$，将其称为“转移速率”。对应的$q_{ij}$组成矩阵$Q$，为转移速率矩阵。}
+    \end{enumerate}
+\end{mybox}
+
+\subsection{连续Markov链与离散链的关系}
+\begin{mybox}[red]{停留时间的分布是指数分布}
+    首先约定，设$X(t)$是一个连续时间的Markov链。假设质点在0时刻处于状态$i$，用$T_i$表示质点在离开$i$之前的停留时间。
+
+    \textbf{证明指数分布只需要证明无记忆性，即：}\[P(T_i>s+t|T_i>s)=P(T_i>t)\]
+
+    \textbf{证明：}\begin{align*}
+        P(T_i>t+s|T_i>s)
+        &=P(X(u)=i, 0\leq u\leq s+t| X(u)=i, 0\leq u\leq s)\\
+        &=P(X(u)=i, s < u\leq s+t| X(u)=i, 0\leq u\leq s)\\
+        &=P(X(u)=i, s < u\leq s+t| X(s)=i)\text{（马氏）}\\
+        &=P(X(u)=i, 0 < u\leq t| X(0)=i)\text{（时齐）}\\
+        &=P(T_i>t)
+    \end{align*}
+
+    \textbf{总结：连续时间的Markov链可以如此理解——两次转移之间的等待间隔服从指数分布，而以离散Markov链的形式在各个状态之间转移。}
+
+    \textbf{定义：上述的这条离散Markov链称为其嵌入链。}
+\end{mybox}
+
+\begin{mybox}[red]{确定该指数分布的参数}
+    \textbf{断言：状态$i$等待时长服从的指数分布参数为$-q_{ii}$。}
+
+    \textbf{证明关键：将“一段时间内状态不变”这一事件转化，用越来越密的有理点集逼近，即记事件}\[A_n=\{X(\dfrac{it}{2^n})=u, 1\leq u\leq 2^n\}\]
+    则事件列$A_n$单调递减，且趋于目标事件
+    注意到\begin{align*}
+        P(T_i>t|X(0)=i)&=P(\displaystyle\lim_{n\to\infty} A_n|X(0)=i)\\
+        &= \displaystyle\lim_{n\to\infty} P(A_n|X(0)=i)\\
+        &= \displaystyle\lim_{n\to\infty} [P_{ii}(\dfrac{t}{2^n})]^{2^n}\\
+        &= \displaystyle\lim_{n\to\infty}Exp\{2^n\ln(1+\dfrac{tq_{ii}}{2^n}+o(\dfrac{t}{2^n}))\}\\
+        &= \displaystyle\lim_{n\to\infty}Exp\{tq_{ii}+o(t)\}\\
+        &= e^{q_{ii}t}
+    \end{align*}
+\end{mybox}
+
+\subsection{Kolmogorov方程}
+\begin{mybox}[red]{Kolmogorov方程}
+    对于KC方程\[p_{ij}(t+s)=\sum_{k\in I} p_{ik}(t)p_{kj}(s)\]
+    \textbf{形式上对前面的时间段}$t$求导，令$t=0$有\[p_{ij}'(s)=\sum_{k\in I}q_{ik}p_{kj}(s)\]
+    写作矩阵形式即\textbf{前向方程：}\[P'(s)=QP(s)\]
+    \textbf{形式上对后面的时间段}$s$求导，令$s=0$有\[p_{ij}'(t)=\sum_{k\in I}p_{ik}(t)q_{kj}\]
+    写作矩阵形式即\textbf{后向方程：}\[P'(s)=P(s)Q\]
+    以上两个方程便称为Kolmogorov方程。
+
+\color{red}\textbf{注：此处的导数和无穷求和的交换需要证明，过程太过复杂且笨人时间有限故略去。}
+\end{mybox}
+
+\begin{mybox}[red]{解Kolmogorov方程}
+    \textbf{定理：对于状态空间有限的马氏链，转移矩阵$P(t)$由转移速率矩阵$Q$唯一确定：$P(t)=e^{tQ}$。}
+
+    \textbf{证明：}设$R(t)=P(t)e^{-tQ}$，则$R'(t)=(P'(t)-P(t)Q)e^{tQ}=\mathbf{0}$，又$R(0)=I$，则$R(t)=I,\: P(t)=e^{tQ}$
+
+    \textbf{证明过程中用到的矩阵代数相关结论：}
+    \begin{enumerate}
+    \item $e^{tQ}, e^{-tQ}$是良定义的矩阵函数：$Q$的维数有限，则矩阵范数也有限，级数$\sum \dfrac{(tQ)^n}{n!},\sum \dfrac{(-tQ)^n}{n!}$绝对收敛，因此良定义。
+    \item $e^{-tQ}$对$t$可求导，且导数为$-Qe^{-tQ}$：由于上述级数绝对收敛，因此导数和级数求和可以换序。
+    \item $e^{-tQ}e^{tQ}=I$：事实上，
+    \begin{align*}
+        e^{-tQ}e^{tQ}&= \sum_{m=0}^{+\infty} \dfrac{(tQ)^m}{m!} \sum_{n=0}^{+\infty} \dfrac{(-tQ)^n}{n!}\\
+        &=\sum_{n=0}^{+\infty}\sum_{m=0}^{n}\dfrac{(-1)^{n-m}t^nQ^n}{m!(n-m)!}\\
+        &=\sum_{n=0}^{+\infty}\dfrac{t^nQ^n}{n!}\sum_{m=0}^{n}C_n^m(-1)^{n-m}\\
+        &=\sum_{n=0}^{+\infty}\dfrac{t^nQ^n}{n!}0^n=I
+    \end{align*}
+    \end{enumerate}
+
+至于$e^{tQ}$的计算，一般采用Jordan标准型的方法。
+\end{mybox}
+
+\end{document}
